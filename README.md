@@ -12,3 +12,6 @@ The study is in preparation. There are no experiment results or benchmark claims
 - [Research milestone](https://github.com/Okkama-lang/okkama/milestone/38)
 - [Language-neutral specification](https://github.com/Okkama-lang/okkama/issues/1379) (in preparation)
 - [Reference implementation scope](https://github.com/Okkama-lang/okkama/issues/1377)
+
+- [Draft pilot protocol](methodology/payment-evolution-pilot.md)
+- [Oracle calibration fixtures](case-studies/payment/fixtures/)
