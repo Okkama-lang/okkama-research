@@ -1,0 +1,8 @@
+{"step": "s01", "op": "advance", "day": 9969, "client_id": "c", "key": "at9969"}
+{"step": "s02", "op": "start", "subscription_id": "s", "plan": "basic", "trial": false, "client_id": "c", "key": "start"}
+{"step": "s03", "op": "advance", "day": 9999, "client_id": "c", "key": "close"}
+{"step": "s04", "op": "attempt", "invoice_id": {"subscription_id": "s", "cycle_start_day": 9969}, "decision": "failure", "client_id": "c", "key": "f1"}
+{"step": "s05", "op": "advance", "day": 10000, "client_id": "c", "key": "at10000"}
+{"step": "s06", "op": "attempt", "invoice_id": {"subscription_id": "s", "cycle_start_day": 9969}, "decision": "failure", "client_id": "c", "key": "f2"}
+{"step": "s07", "op": "read_invoice", "invoice_id": {"subscription_id": "s", "cycle_start_day": 9969}}
+{"step": "s08", "op": "read_subscription", "subscription_id": "s"}

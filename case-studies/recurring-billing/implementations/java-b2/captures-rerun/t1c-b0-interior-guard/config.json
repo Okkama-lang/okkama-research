@@ -1,0 +1,1 @@
+{"revision": "b0", "retry_policy": "single", "catalog": [{"plan": "basic", "versions": [{"version": "b1", "effective_day": 0, "unit_price": 1001}]}, {"plan": "plus", "versions": [{"version": "p1", "effective_day": 0, "unit_price": 2002}]}]}

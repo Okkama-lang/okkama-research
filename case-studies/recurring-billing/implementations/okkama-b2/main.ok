@@ -1,0 +1,88 @@
+module recurring_billing;
+
+import "cell" take Cell;
+import "cli/arguments" take ProcessArguments;
+import "fs/file" take File;
+import "fs/path" take Path;
+import "io/stdin" take Stdin;
+import "io/stdout" take Stdout;
+import "json" take ParsedJson;
+
+main() is int {
+    let args = ProcessArguments().strings();
+    if args.size() != 1 {
+        panic "expected one config JSON file path";
+    }
+    let file = File(path: Path(args[0]));
+    defer file.close();
+    let config = ParsedJson(file.text().content()).root();
+    let revision = config.text("revision");
+    let selected = config.text("retry_policy");
+    let policy is CollectionPolicy = if revision == "b0" || revision == "b1" {
+        if selected != "single" {
+            panic "B0/B1 require single policy";
+        }
+        SingleAttempt();
+    }
+    else {
+        if revision != "b2" {
+            panic "this reference candidate supports only b0/b1/b2";
+        }
+        match selected {
+            case "retry3" {
+                RetryThree();
+            }
+            case "retry2" {
+                RetryTwo();
+            }
+            else {
+                panic "B2 requires retry3 or retry2";
+            }
+        };
+    };
+    let rates is Cell<%string:Rate> = Cell([:]);
+    for config.list("catalog") -> entry {
+        let id = entry.text("plan");
+        let version = entry.list("versions")[0];
+        let rate = Rate(p: id, v: version.text("version"), n: version.int("unit_price"));
+        rates.replace(rates.value() + [id: rate]);
+    }
+    let state = Cell(Ledger(rates: rates.value(), prorates: revision != "b0", policy: policy));
+    let wire = Wire();
+    let output = Stdout();
+    for Stdin() -> line {
+        let input = ParsedJson(line).root();
+        let step = input.text("step");
+        let op = input.text("op");
+        let ledger = state.value();
+        let response = match op {
+            case "read_subscription" {
+                wire.response(step, op, ledger.query_sub(input.text("subscription_id")), []);
+            }
+            case "read_invoice" {
+                let id = input.get("invoice_id");
+                wire.response(
+                    step,
+                    op,
+                    ledger.query_bill(id.text("subscription_id"), id.int("cycle_start_day")),
+                    []
+                );
+            }
+            case "list_invoices" {
+                wire.response(step, op, ledger.query_list(input.text("subscription_id")), []);
+            }
+            else {
+                let done = ledger.execute(
+                    input.text("client_id"),
+                    input.text("key"),
+                    wire.write(op, input)
+                );
+                state.replace(done.ledger());
+                let receipt = done.receipt();
+                wire.response(step, op, receipt.result(), receipt.events());
+            }
+        };
+        output.writeln(response.string());
+    }
+    0;
+}

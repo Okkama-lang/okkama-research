@@ -1,0 +1,10 @@
+3b31cd60ede3ecc42d2b168e942aa81d49cc6401  implementations/go/main.go
+a1f8bbb82b8872ba809f42766c8776a11a387703  implementations/rust/Cargo.toml
+3ef0623d452c44cc2978593374e8259949f90c4d  implementations/rust/Cargo.lock
+9aaf5ea31a98df0c50c0dd1bf6e513b6936ffb8d  implementations/rust/src/main.rs
+d69397ae8e76f95c3a1d288a06b60d589426f08f  implementations/scala/Main.scala
+845622d653f7f2682bfec65db6173669b01bfe57  implementations/scala/Ledger.scala
+6dbfff5178ae9e87e149b080699b639130968f61  tooling/runtime-w1/w1.py
+0b96aba8a065aac78a234fd69355e04a06548034  tooling/payment/payment_compare.py
+820ba29d5ef4144b4168b4ea24b99bde76d443c8  tooling/payment/payment_oracle.py
+d2d5a6a364f195dc39206578332ce1ddda2d7027  case-studies/payment/fixtures/g01-baseline.jsonl

@@ -1,0 +1,9 @@
+{
+  "fixture": "t2b-early-paid-retry2.json",
+  "fixture_sha256": "3238b3ed732dc5c18c7b8b2124b7c1e76582e6a712e12bb0653cf5ec8dea9ccd",
+  "source_sha256": "cf0650a70fd2fb3a0bc420e8f9764a6932dbfd8792fead8bce819254a8586590",
+  "exit_status": 0,
+  "expected_receipts": 8,
+  "observed_receipts": 8,
+  "result": "exact_match"
+}

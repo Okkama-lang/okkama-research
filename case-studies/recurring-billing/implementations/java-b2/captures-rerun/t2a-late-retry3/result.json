@@ -1,0 +1,9 @@
+{
+  "fixture": "t2a-late-retry3.json",
+  "fixture_sha256": "bedff9fc0507e6b868a1a6559f168291df3063b2de03d703196a04fb2652cc05",
+  "source_sha256": "cf0650a70fd2fb3a0bc420e8f9764a6932dbfd8792fead8bce819254a8586590",
+  "exit_status": 0,
+  "expected_receipts": 14,
+  "observed_receipts": 14,
+  "result": "exact_match"
+}

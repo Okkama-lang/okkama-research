@@ -1,0 +1,16 @@
+{"step":"s01","error":"unknown_payment"}
+{"step":"s02","payment":"p2","result":"authorized"}
+{"step":"s03","error":"unknown_payment"}
+{"step":"s04","error":"invalid_amount"}
+{"step":"s05","error":"exceeds_remaining"}
+{"step":"s06","payment":"p2","result":"captured","amount":100}
+{"step":"s07","error":"key_conflict"}
+{"step":"s08","payment":"p2","result":"captured","amount":100}
+{"step":"s09","error":"invalid_state"}
+{"step":"s10","error":"invalid_amount"}
+{"step":"s11","timeline":[{"key":"k10","kind":"captured","at":20,"amount":100},{"key":"k2","kind":"authorized","at":20,"amount":100}]}
+{"step":"s12","payment":"p1","result":"authorized"}
+{"step":"s13","payment":"p1","result":"expired"}
+{"step":"s14","timeline":[{"key":"z","kind":"expired","at":30,"amount":0},{"key":"a","kind":"authorized","at":40,"amount":30}]}
+{"step":"s15","summary":{"payment":"p1","state":"expired","authorized":30,"captured":0,"refunded":0}}
+{"step":"s16","summaries":[{"payment":"p2","state":"captured","authorized":100,"captured":100,"refunded":0},{"payment":"p1","state":"expired","authorized":30,"captured":0,"refunded":0}]}

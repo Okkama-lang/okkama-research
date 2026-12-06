@@ -1,0 +1,9 @@
+{
+  "fixture": "t2d-horizon-retry3.json",
+  "fixture_sha256": "2977d33ee9d2015e3ae9c8f5bd6278eadcfbfe48d3c0920b5f62bfc3a29e1814",
+  "source_sha256": "cf0650a70fd2fb3a0bc420e8f9764a6932dbfd8792fead8bce819254a8586590",
+  "exit_status": 0,
+  "expected_receipts": 8,
+  "observed_receipts": 8,
+  "result": "exact_match"
+}

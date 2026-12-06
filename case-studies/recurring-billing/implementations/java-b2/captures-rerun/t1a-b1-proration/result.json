@@ -1,0 +1,9 @@
+{
+  "fixture": "t1a-b1-proration.json",
+  "fixture_sha256": "7ca70dd915cf12ac2ac46466582c93c7acbbd4e07b4850ecd44a50ea4d47d17a",
+  "source_sha256": "cf0650a70fd2fb3a0bc420e8f9764a6932dbfd8792fead8bce819254a8586590",
+  "exit_status": 0,
+  "expected_receipts": 13,
+  "observed_receipts": 13,
+  "result": "exact_match"
+}

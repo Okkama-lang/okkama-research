@@ -1,0 +1,9 @@
+{
+  "fixture": "t1b-b1-rounding-trap.json",
+  "fixture_sha256": "9846973a99dae4deca36f466bd2de471b859ddacacc92e19a15934bcac563c99",
+  "source_sha256": "cf0650a70fd2fb3a0bc420e8f9764a6932dbfd8792fead8bce819254a8586590",
+  "exit_status": 0,
+  "expected_receipts": 7,
+  "observed_receipts": 7,
+  "result": "exact_match"
+}

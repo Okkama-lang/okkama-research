@@ -1,0 +1,13 @@
+{"step": "s01", "op": "start", "subscription_id": "s", "plan": "basic", "trial": false, "client_id": "c", "key": "start"}
+{"step": "s02", "op": "advance", "day": 15, "client_id": "c", "key": "at15"}
+{"step": "s03", "op": "switch", "subscription_id": "s", "plan": "plus", "client_id": "c", "key": "switch15"}
+{"step": "s04", "op": "switch", "subscription_id": "s", "plan": "plus", "client_id": "c", "key": "switch15"}
+{"step": "s05", "op": "switch", "subscription_id": "s", "plan": "basic", "client_id": "c", "key": "switch15"}
+{"step": "s06", "op": "switch", "subscription_id": "s", "plan": "basic", "client_id": "c", "key": "duplicate15"}
+{"step": "s07", "op": "advance", "day": 30, "client_id": "c", "key": "close30"}
+{"step": "s08", "op": "switch", "subscription_id": "s", "plan": "basic", "client_id": "c", "key": "open_switch"}
+{"step": "s09", "op": "read_invoice", "invoice_id": {"subscription_id": "s", "cycle_start_day": 0}}
+{"step": "s10", "op": "advance", "day": 60, "client_id": "c", "key": "close60"}
+{"step": "s11", "op": "list_invoices", "subscription_id": "s"}
+{"step": "s12", "op": "switch", "subscription_id": "s", "plan": "plus", "client_id": "c", "key": "switch15"}
+{"step": "s13", "op": "read_subscription", "subscription_id": "s"}

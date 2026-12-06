@@ -1,0 +1,9 @@
+{
+  "fixture": "billing-java-t5.json",
+  "fixture_sha256": "db9198ddb868cb1bcfb2763810513f10f33dfb3fffcc81fef5efe64228070917",
+  "source_sha256": "cf0650a70fd2fb3a0bc420e8f9764a6932dbfd8792fead8bce819254a8586590",
+  "exit_status": 0,
+  "expected_receipts": 12,
+  "observed_receipts": 12,
+  "result": "exact_match"
+}

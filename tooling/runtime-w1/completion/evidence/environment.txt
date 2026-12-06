@@ -1,0 +1,24 @@
+Linux 6.18.64 x86_64
+Python 3.12.16
+go version go1.25.0 linux/amd64
+rustc 1.89.0 (29483883e 2025-08-04)
+binary: rustc
+commit-hash: 29483883eed69d5fb4db01964cdf2af4d86e9cb2
+commit-date: 2025-08-04
+host: x86_64-unknown-linux-gnu
+release: 1.89.0
+LLVM version: 20.1.7
+cargo 1.89.0 (c24e10642 2025-06-23)
+release: 1.89.0
+commit-hash: c24e1064277fe51ab72011e2612e556ac56addf7
+commit-date: 2025-06-23
+host: x86_64-unknown-linux-gnu
+libgit2: 1.9.0 (sys:0.20.2 vendored)
+libcurl: 8.12.1-DEV (sys:0.4.80+curl-8.12.1 vendored ssl:OpenSSL/3.5.0)
+ssl: OpenSSL 3.5.0 8 Apr 2025
+os: Debian 13.0.0 [64-bit]
+openjdk version "21.0.13.1" 2026-11-17
+OpenJDK Runtime Environment (build 21.0.13.1+2-1-deb13u1-Debian)
+OpenJDK 64-Bit Server VM (build 21.0.13.1+2-1-deb13u1-Debian, mixed mode, sharing)
+Scala CLI version: 1.10.1
+Scala version (default): 3.7.4

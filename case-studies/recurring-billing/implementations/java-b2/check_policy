@@ -1,0 +1,14 @@
+#!/bin/sh
+set -eu
+cd -- "$(dirname -- "$0")"
+java_bin=${JAVA_BIN:-java}
+jdk=$("$java_bin" -version 2>&1)
+case "$jdk" in
+  *'21.0.13.1+2-1-deb13u1-Debian'*) ;;
+  *) echo 'locked baseline requires Debian OpenJDK 21.0.13.1+2-1-deb13u1-Debian' >&2; exit 2 ;;
+esac
+sha256sum --quiet -c dependencies.sha256
+classes=$(mktemp -d)
+trap 'rm -rf -- "$classes"' EXIT HUP INT TERM
+"$java_bin" -m jdk.compiler/com.sun.tools.javac.Main -cp 'lib/jackson-annotations-2.20.jar:lib/jackson-core-2.20.2.jar:lib/jackson-databind-2.20.2.jar' -d "$classes" Billing.java PolicySpy.java
+"$java_bin" -cp "$classes:lib/*" PolicySpy
