@@ -1,0 +1,47 @@
+{
+  "repo": "https://github.com/Okkama-lang/okkama-research.git",
+  "commit": "474d2a58cd348802c68ea9aae6c585bd83d43aed",
+  "calibrated_commit": "55813e737e992e68163090d704435d005e76c789",
+  "fixture": "case-studies/payment/fixtures/g01-baseline.jsonl",
+  "fixture_sha256": "72a4a961709c0844bccf68f1e55ba8c7d65e4726a6fb2ef1208113b83a18feb0",
+  "files": {
+    "Go": {
+      "implementations/go/main.go": {
+        "domain": ["12-19", "33-37", "47-49", "61-131", "135-141", "144-150", "153-159"],
+        "boundary": ["1-11", "21-25", "161-164", "166-196"],
+        "mixed": ["26-31", "39-45", "51-59", "133-134", "143", "151-152", "160"],
+        "other": ["142"]
+      }
+    },
+    "Java": {
+      "implementations/java/PaymentLedger.java": {
+        "domain": ["8-126"], "boundary": ["1-7"]
+      },
+      "implementations/java/Main.java": { "boundary": ["1-45"] }
+    },
+    "Rust": {
+      "implementations/rust/src/main.rs": {
+        "domain": ["2", "42-47", "51-56", "60-68", "71-83", "86-119", "121-185", "187-204", "208-209", "211", "214-215", "217-221", "232", "241", "245"],
+        "boundary": ["1", "3-13", "50", "58-59", "85", "225-231", "233-240", "242-244", "246-250", "252-326"],
+        "mixed": ["14-40", "49", "70", "206-207", "210", "212-213", "216", "222-224"],
+        "other": ["186"]
+      }
+    },
+    "Scala": {
+      "implementations/scala/Ledger.scala": { "domain": ["3-102"], "boundary": ["1-2"] },
+      "implementations/scala/Main.scala": { "boundary": ["1-52"] }
+    },
+    "Okkama": {
+      "implementations/okkama/ledger.ok": {
+        "domain": ["3-184", "186-277"], "boundary": ["1-2"], "mixed": ["185"]
+      },
+      "implementations/okkama/main.ok": {
+        "boundary": ["1-16", "19-26", "32-36", "38-40", "42-64", "66-70"],
+        "mixed": ["17-18", "27-31", "37", "41", "65"]
+      },
+      "implementations/okkama/wire.ok": {
+        "boundary": ["1-75", "78-93"], "mixed": ["76-77"]
+      }
+    }
+  }
+}
