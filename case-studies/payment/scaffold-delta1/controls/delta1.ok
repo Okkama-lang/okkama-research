@@ -1,0 +1,55 @@
+module f0_scaffold;
+
+main() is int {
+    let fixture = Fixture();
+    let recorder = DispatchRecorder();
+    let wire is Transport<Payment> = Transport();
+    let observer = Consumer();
+
+    let original = fixture.reset();
+    let first = wire.plain(original.capture(30, "capture-part", recorder));
+    let first_summary = first::Summary;
+    confirm first_summary::state == Phase.partially_captured
+        && first_summary::amount == 30
+        else panic "wrong partial capture";
+    try {
+        let too_early = wire.plain(first.refund(1, "refund-too-early", recorder));
+        observer.current(too_early);
+        panic "early refund succeeded";
+    }
+    catch CaptureError.invalid_state {
+        let fine is Outcome<Payment> = Outcome.refused("invalid_state");
+        observer.outcome(wire.outcome(fine));
+    };
+
+    let captured = wire.plain(first.capture(70, "capture-rest", recorder));
+    observer.current(captured);
+    let some_refunded = wire.plain(captured.refund(40, "refund-part", recorder));
+    let partial = some_refunded::Summary;
+    confirm partial::state == Phase.partially_refunded
+        && partial::refunded == 40
+        else panic "wrong partial refund";
+    try {
+        let too_much = wire.plain(some_refunded.refund(61, "refund-too-much", recorder));
+        observer.current(too_much);
+        panic "excess refund succeeded";
+    }
+    catch CaptureError.exceeds_remaining {
+        let fine is Outcome<Payment> = Outcome.refused("exceeds_remaining");
+        observer.outcome(wire.outcome(fine));
+    };
+
+    let refunded = wire.plain(some_refunded.refund(60, "refund-rest", recorder));
+    let refunded_summary = refunded::Summary;
+    let preserved_capture = captured::Summary;
+    confirm refunded_summary::state == Phase.refunded
+        && refunded_summary::refunded == 100
+        && refunded_summary::amount == 100
+        && refunded_summary::events == 5
+        && preserved_capture::refunded == 0
+        && partial::refunded == 40
+        else panic "wrong final refund or modified snapshot";
+    observer.historical(captured);
+    observer.historical(original);
+    0;
+}

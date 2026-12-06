@@ -1,0 +1,58 @@
+module f0_scaffold;
+
+import "io/stdout" take Stdout;
+
+enum Phase = (
+    authorized,
+    declined,
+    partially_captured,
+    captured,
+    partially_refunded,
+    refunded,
+    expired
+);
+
+enum CaptureError is Error = (
+    invalid_state,
+    invalid_amount,
+    exceeds_remaining,
+    partial_not_supported
+);
+
+enum Outcome<T> = (delivered(value is T), refused(reason is string));
+
+object Fixture {
+    Fixture();
+
+    reset() is Payment {
+        Payment(status: Phase.authorized, authorized: 100, captured: 0, events: 1);
+    }
+}
+
+object Transport<T> {
+    Transport();
+
+    plain(value is T) is T {
+        value;
+    }
+
+    outcome(value is Outcome<T>) is Outcome<T> {
+        value;
+    }
+}
+
+object DispatchRecorder {
+    has visible is bool;
+
+    DispatchRecorder() {
+        visible = true;
+    }
+
+    DispatchRecorder(:visible);
+
+    entered(label is string) is void {
+        if visible {
+            Stdout().writeln("dispatch " + label);
+        };
+    }
+}

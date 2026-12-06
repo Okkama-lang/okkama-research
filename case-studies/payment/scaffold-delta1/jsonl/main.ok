@@ -1,0 +1,73 @@
+module f0_scaffold;
+
+import "cell" take Cell;
+import "io/stdin" take Stdin;
+import "io/stdout" take Stdout;
+import "json" take Json, JsonField, ParsedJson;
+
+main() is int {
+    let wire = Wire();
+    let output = Stdout();
+    let state = Cell(Ledger());
+    for Stdin() -> line {
+        let ledger = state.value();
+        let command = ParsedJson(line).root();
+        let step = command.text("step");
+        let operation = command.text("op");
+        if operation == "summaries" {
+            let summaries is @Json = ledger.summaries().map() -> summary {
+                wire.summary_json(summary);
+            };
+            output.writeln(
+                Json(JsonField("step", step), JsonField("summaries", Json(items: summaries)))
+                    .string()
+            );
+            next;
+        }
+        let id = command.text("payment");
+        if operation == "summary" || operation == "timeline" {
+            let response = match ledger.payment(id) {
+                case Maybe.none {
+                    Json(JsonField("step", step), JsonField("error", "unknown_payment"));
+                }
+                case Maybe.some(payment) {
+                    if operation == "summary" {
+                        Json(
+                            JsonField("step", step),
+                            JsonField("summary", wire.summary_json(payment::Summary))
+                        );
+                    }
+                    else {
+                        let events is @Json = payment.timeline().map() -> event {
+                            wire.movement_json(event);
+                        };
+                        Json(JsonField("step", step), JsonField("timeline", Json(items: events)));
+                    };
+                }
+            };
+            output.writeln(response.string());
+            next;
+        }
+        let write = match operation {
+            case "authorize" {
+                Write.authorize(command.int("amount"), command.boolean("approved"));
+            }
+            case "capture" {
+                Write.capture(command.int("amount"));
+            }
+            case "refund" {
+                Write.refund(command.int("amount"));
+            }
+            case "expire" {
+                Write.expire;
+            }
+            else {
+                panic "unexpected validated operation";
+            }
+        };
+        let execution = ledger.execute(id, command.text("key"), command.int("at"), write);
+        state.replace(execution.ledger());
+        output.writeln(wire.write_json(step, id, execution.result()).string());
+    }
+    0;
+}
