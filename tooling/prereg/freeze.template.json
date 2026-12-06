@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "phase": "draft",
+  "protocol": {"path": "methodology/payment-pilot-preregistration.md", "sha256": null},
+  "artifacts": [],
+  "holdout": {
+    "algorithm": "sha256(nonce||bundle)",
+    "task_digest": null,
+    "oracle_digest": null,
+    "count_h2": 6,
+    "count_h3": 3
+  },
+  "roles": {"candidate_author": null, "evaluation_author": null, "reviewer": null}
+}
