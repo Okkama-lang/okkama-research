@@ -1,0 +1,11 @@
+{"payment":"pay","result":"authorized","step":"g03-01"}
+{"payment":"pay","result":"captured","amount":100,"step":"g03-02"}
+{"error":"exceeds_remaining","step":"g03-03"}
+{"error":"invalid_amount","step":"g03-04"}
+{"error":"policy_denied","step":"g03-05"}
+{"error":"policy_denied","step":"g03-06"}
+{"payment":"pay","result":"refunded","amount":30,"step":"g03-07"}
+{"error":"key_conflict","step":"g03-08"}
+{"payment":"pay","result":"refunded","amount":30,"step":"g03-09"}
+{"summary":{"payment":"pay","state":"partially_refunded","authorized":100,"captured":100,"refunded":30},"step":"g03-10"}
+{"timeline":[{"key":"a","kind":"authorized","at":1,"amount":100},{"key":"b","kind":"captured","at":2,"amount":100},{"key":"edge","kind":"refunded","at":4,"amount":30}],"step":"g03-11"}

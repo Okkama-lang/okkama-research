@@ -37,3 +37,9 @@ Use a synthesis report after those tracks are measured or explicitly marked
 inconclusive. Recruiting or collecting data from developers needs a separate
 study setup and consent; incomplete human work must not be inferred from AI
 case studies.
+
+## Additional calibration reports
+
+- [Recurring-billing proration on Okkama and Java](recurring-billing-b1.calibration.md)
+- [Refund-policy substitution across five implementations](refund-policy.calibration.md)
+- [Finite-client representation-independence model](../formal/finite-client-trace-independence.md)

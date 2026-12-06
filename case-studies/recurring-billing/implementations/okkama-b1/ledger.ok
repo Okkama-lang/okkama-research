@@ -1,0 +1,402 @@
+module recurring_billing;
+
+import "cell" take Cell;
+import "collections/ordering" take SortedBy;
+
+object Transition {
+    has next_state is Ledger;
+    has output is Receipt;
+
+    Transition(:next_state, :output);
+
+    ledger() is Ledger {
+        next_state;
+    }
+
+    receipt() is Receipt {
+        output;
+    }
+}
+
+object Ledger {
+    has day is int;
+    has rates is %string:Rate;
+    has prorates is bool;
+    has members is %string:Subscription;
+    has bills is %string:Invoice;
+    has seen is %string:Receipt;
+
+    Ledger(:rates, :prorates) {
+        day = 0;
+        members = [:];
+        bills = [:];
+        seen = [:];
+    }
+
+    Ledger(:day, :rates, :prorates, :members, :bills, :seen);
+
+    state_at(at is int) is Ledger {
+        Ledger(
+            day: at,
+            rates: rates,
+            prorates: prorates,
+            members: members,
+            bills: bills,
+            seen: seen
+        );
+    }
+
+    store_sub(sub is Subscription) is Ledger {
+        let id = sub::Observation::id;
+        Ledger(
+            day: day,
+            rates: rates,
+            prorates: prorates,
+            members: members + [id: sub],
+            bills: bills,
+            seen: seen
+        );
+    }
+
+    hidden bill_key(id is string, start is int) is string {
+        id + "/" + start.string();
+    }
+
+    hidden store_bill(invoice is Invoice) is Ledger {
+        let key = self.bill_key(invoice::Observation::id, invoice::Observation::start_day);
+        Ledger(
+            day: day,
+            rates: rates,
+            prorates: prorates,
+            members: members,
+            bills: bills + [key: invoice],
+            seen: seen
+        );
+    }
+
+    remember(key is string, value is Receipt) is Ledger {
+        Ledger(
+            day: day,
+            rates: rates,
+            prorates: prorates,
+            members: members,
+            bills: bills,
+            seen: seen + [key: value]
+        );
+    }
+
+    hidden respond(
+        next_state is Ledger,
+        cmd is Write,
+        out is Outcome,
+        facts is @Event
+    ) is Transition {
+        Transition(
+            next_state: next_state,
+            output: Receipt(original: cmd, value: out, facts: facts)
+        );
+    }
+
+    hidden refuse(cmd is Write, code is string) is Transition {
+        self.respond(self, cmd, Outcome.refused(code), []);
+    }
+
+    execute(client is string, key is string, cmd is Write) is Transition {
+        let scoped_key = client + "/" + key;
+        if seen.has(scoped_key) {
+            return Transition(next_state: self, output: seen[scoped_key].replay(cmd));
+        }
+        let performed = self.apply(cmd);
+        let receipt = performed.receipt();
+        Transition(next_state: performed.ledger().remember(scoped_key, receipt), output: receipt);
+    }
+
+    hidden apply(cmd is Write) is Transition {
+        match cmd {
+            case Write.advance(to) {
+                self.advance(cmd, to);
+            }
+            case Write.start(id, plan, trial) {
+                self.start_sub(cmd, id, plan, trial);
+            }
+            case Write.cancel(id) {
+                self.cancellation(cmd, id, true);
+            }
+            case Write.reactivate(id) {
+                self.cancellation(cmd, id, false);
+            }
+            case Write.switch_plan(id, plan) {
+                self.switch_sub(cmd, id, plan);
+            }
+            case Write.attempt(id, start, decision) {
+                self.attempt_invoice(cmd, id, start, decision);
+            }
+        };
+    }
+
+    hidden start_sub(cmd is Write, id is string, plan is string, trial is bool) is Transition {
+        if members.has(id) {
+            return self.refuse(cmd, "duplicate_subscription");
+        }
+        if !rates.has(plan) {
+            return self.refuse(cmd, "unknown_plan");
+        }
+        let length = if trial {
+            35;
+        }
+        else {
+            30;
+        };
+        if day + length > 10000 {
+            return self.refuse(cmd, "horizon_exceeded");
+        }
+        let rate = rates[plan];
+        let sub = Subscription(
+            sid: id,
+            phase: if trial {
+                "trial";
+            }
+            else {
+                "active";
+            },
+            rate: rate,
+            from: day,
+            boundary: day + if trial {
+                5;
+            }
+            else {
+                30;
+            },
+            pending: false,
+            reason: "",
+            switched: -1,
+            accrues_from: day,
+            past_lines: []
+        );
+        let fact = if trial {
+            Event.trial_started(sub);
+        }
+        else {
+            Event.cycle_opened(sub);
+        };
+        self.respond(self.store_sub(sub), cmd, Outcome.sub(sub), [fact]);
+    }
+
+    hidden cancellation(cmd is Write, id is string, value is bool) is Transition {
+        if !members.has(id) {
+            return self.refuse(cmd, "unknown_subscription");
+        }
+        let sub = members[id];
+        let view = sub::Observation;
+        if view::state == "ended" {
+            return self.refuse(cmd, "invalid_subscription_state");
+        }
+        if view::pending == value {
+            return self.refuse(cmd, if value {
+                "already_pending";
+            }
+            else {
+                "nothing_pending";
+            });
+        }
+        let updated = sub.cancellation(value);
+        let event = if value {
+            Event.cancellation_scheduled(updated, day);
+        }
+        else {
+            Event.cancellation_cleared(updated, day);
+        };
+        self.respond(self.store_sub(updated), cmd, Outcome.sub(updated), [event]);
+    }
+
+    hidden switch_sub(cmd is Write, id is string, plan is string) is Transition {
+        if !members.has(id) {
+            return self.refuse(cmd, "unknown_subscription");
+        }
+        let sub = members[id];
+        let view = sub::Observation;
+        if view::state != "active" {
+            return self.refuse(cmd, "invalid_subscription_state");
+        }
+        if !prorates && view::start_day != day {
+            return self.refuse(cmd, "invalid_change_day");
+        }
+        if view::last_switch == day {
+            return self.refuse(cmd, "already_switched_today");
+        }
+        if !rates.has(plan) {
+            return self.refuse(cmd, "unknown_plan");
+        }
+        let prior = view::rate::Observation::plan;
+        if prior == plan {
+            return self.refuse(cmd, "same_plan");
+        }
+        let updated = sub.choose(rates[plan], day);
+        self.respond(
+            self.store_sub(updated),
+            cmd,
+            Outcome.sub(updated),
+            [Event.plan_switched(updated, prior)]
+        );
+    }
+
+    hidden attempt_invoice(
+        cmd is Write,
+        id is string,
+        start is int,
+        decision is string
+    ) is Transition {
+        let key = self.bill_key(id, start);
+        if !bills.has(key) {
+            return self.refuse(cmd, "unknown_invoice");
+        }
+        let invoice = bills[key];
+        if invoice::Observation::state != "collectible" {
+            return self.refuse(cmd, "terminal_invoice");
+        }
+        if day < invoice::Observation::issued_day {
+            return self.refuse(cmd, "not_due");
+        }
+        let recorded = invoice.collect(day, decision);
+        self.respond(
+            self.store_bill(recorded),
+            cmd,
+            Outcome.invoice(recorded),
+            [Event.collection_attempted(recorded)]
+        );
+    }
+
+    next_due(to is int) is Maybe<Subscription> {
+        let chosen is Cell<Maybe<Subscription>> = Cell(Maybe.none);
+        let best = Cell(to + 1);
+        let ids is SortedBy<string, string> = SortedBy(
+            origin: members.keys(),
+            key: (id is string) is string {
+                id;
+            }
+        );
+        for 0..ids.size() -> i {
+            let sub = members[ids.item(i)];
+            let view = sub::Observation;
+            if view::state != "ended" && view::end_day < best.value() {
+                best.replace(view::end_day);
+                chosen.replace(Maybe.some(sub));
+            }
+        }
+        chosen.value();
+    }
+
+    hidden advance(cmd is Write, to is int) is Transition {
+        if to < day {
+            return self.refuse(cmd, "time_regression");
+        }
+        let work = Cell(self);
+        let events is Cell<@Event> = Cell([]);
+        loop {
+            let step = work.value();
+            let next_sub = step.next_due(to);
+            match next_sub {
+                case Maybe.none {
+                    last;
+                }
+                case Maybe.some(sub) {
+                    let closed = step.cross_boundary(cmd, sub);
+                    events.replace(events.value() + closed.receipt().events());
+                    work.replace(closed.ledger());
+                }
+            };
+        }
+        self.respond(work.value().state_at(to), cmd, Outcome.day(to), events.value());
+    }
+
+    cross_boundary(cmd is Write, sub is Subscription) is Transition {
+        let view = sub::Observation;
+        let at = view::end_day;
+        let id = view::id;
+        if view::state == "trial" {
+            if view::pending {
+                let ended = sub.end("cancelled");
+                return self.respond(
+                    self.store_sub(ended),
+                    cmd,
+                    Outcome.sub(ended),
+                    [Event.service_ended(ended)]
+                );
+            }
+            let opened = sub.open(at);
+            return self.respond(
+                self.store_sub(opened),
+                cmd,
+                Outcome.sub(opened),
+                [Event.cycle_opened(opened)]
+            );
+        }
+        let bill = Invoice(
+            sid: id,
+            start: view::start_day,
+            lines: sub.invoice_lines(),
+            status: "collectible",
+            decision: "",
+            tried_at: -1
+        );
+        let with_bill = self.store_bill(bill);
+        if view::pending || at + 30 > 10000 {
+            let ending = sub.end(if view::pending {
+                "cancelled";
+            }
+            else {
+                "horizon";
+            });
+            return self.respond(
+                with_bill.store_sub(ending),
+                cmd,
+                Outcome.sub(ending),
+                [Event.invoice_issued(bill), Event.service_ended(ending)]
+            );
+        }
+        let opened = sub.open(at);
+        self.respond(
+            with_bill.store_sub(opened),
+            cmd,
+            Outcome.sub(opened),
+            [Event.invoice_issued(bill), Event.cycle_opened(opened)]
+        );
+    }
+
+    query_sub(id is string) is Outcome {
+        if !members.has(id) {
+            return Outcome.refused("not_found");
+        }
+        Outcome.sub(members[id]);
+    }
+
+    query_bill(id is string, start is int) is Outcome {
+        let key = self.bill_key(id, start);
+        if !bills.has(key) {
+            return Outcome.refused("not_found");
+        }
+        Outcome.invoice(bills[key]);
+    }
+
+    query_list(id is string) is Outcome {
+        if !members.has(id) {
+            return Outcome.refused("not_found");
+        }
+        let found is Cell<@Invoice> = Cell([]);
+        for bills.keys() -> key {
+            let bill = bills[key];
+            if bill::Observation::id == id {
+                found.replace(found.value() + [bill]);
+            }
+        }
+        let sorted is SortedBy<Invoice, int> = SortedBy(
+            origin: found.value(),
+            key: (bill is Invoice) is int {
+                bill::Observation::start_day;
+            }
+        );
+        Outcome.invoices((0..sorted.size()).map() -> i {
+            sorted.item(i);
+        });
+    }
+}

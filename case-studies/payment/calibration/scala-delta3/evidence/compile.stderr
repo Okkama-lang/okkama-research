@@ -1,0 +1,9 @@
+The `--offline` option is experimental
+Please bear in mind that non-ideal user experience should be expected.
+If you encounter any bugs or have feedback to share, make sure to reach out to the maintenance team at https://github.com/VirtusLab/scala-cli
+Warning: setting /tmp/tmp.cf3Nk3262g/project/src as the project root directory for this run.
+[[33mhint[0m] /tmp/tmp.cf3Nk3262g/project/src/Main.scala:2:15
+[[33mhint[0m] "ujson is outdated, update to 4.4.3"
+[[33mhint[0m]      ujson 4.3.2 -> com.lihaoyi::ujson:4.4.3
+[[33mhint[0m] //> using dep com.lihaoyi::ujson:4.3.2
+[[33mhint[0m]               ^^^^^^^^^^^^^^^^^^^^^^^^

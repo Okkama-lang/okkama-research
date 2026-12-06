@@ -1,0 +1,5 @@
+767b37f10fd1be05b2159c58e22f80b7f8545be23fc812c603006f7eaef965e1  tooling/payment/payment_compare.py
+72a4a961709c0844bccf68f1e55ba8c7d65e4726a6fb2ef1208113b83a18feb0  case-studies/payment/fixtures/g01-baseline.jsonl
+847d16b6864f3bac45f61ffa361ab6ce6036566e8dc353e819676f6a810c6061  case-studies/payment/fixtures/g02-delta1.jsonl
+e3f38059fcb669c53591b22db4b1a6902f79cba65d774589f94e8ea206ce4295  case-studies/payment/fixtures/g03-allow-eligible.jsonl
+d3f802c1ba60e187fdf10d3bb89372907ee42bde2f9cf39825ca8bb08054d383  case-studies/payment/fixtures/g03-per-refund-limit.jsonl
