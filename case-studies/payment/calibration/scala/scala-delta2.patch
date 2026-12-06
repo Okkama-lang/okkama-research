@@ -1,0 +1,69 @@
+diff --git a/implementations/scala/Ledger.scala b/implementations/scala/Ledger.scala
+index 845622d..6fbc7b5 100644
+--- a/implementations/scala/Ledger.scala
++++ b/implementations/scala/Ledger.scala
+@@ -6,20 +6,10 @@ enum Mutation:
+   case Expire
+ 
+ enum State(val label: String):
+-  case Authorized(limit: Long) extends State("authorized")
++  case Authorized extends State("authorized")
+   case Declined extends State("declined")
+-  case Captured(total: Long) extends State("captured")
+-  case Expired(limit: Long) extends State("expired")
+-
+-  def authorized: Long = this match
+-    case Authorized(limit) => limit
+-    case Declined => 0
+-    case Captured(total) => total
+-    case Expired(limit) => limit
+-
+-  def captured: Long = this match
+-    case Captured(total) => total
+-    case _ => 0
++  case Captured extends State("captured")
++  case Expired extends State("expired")
+ 
+ enum Failure(val code: String):
+   case AlreadyExists extends Failure("already_exists")
+@@ -36,21 +26,26 @@ final case class Receipt(payment: String, kind: String, amount: Option[Long])
+ final case class Summary(payment: String, state: String, authorized: Long, captured: Long, refunded: Long)
+ 
+ final case class Payment private (state: State, events: Vector[Event]):
++  // Only successful events become movements. A declined request is not an authorization.
++  private def total(kind: State): Long =
++    events.iterator.filter(_.kind == kind.label).map(_.amount).sum
++
+   def summary(id: String): Summary =
+-    Summary(id, state.label, state.authorized, state.captured, 0)
++    Summary(id, state.label, total(State.Authorized), total(State.Captured), 0)
+ 
+   def timeline: Vector[Event] = events.sortBy(e => (e.at, e.key))
+ 
+   def evolve(write: Write): Either[Failure, Payment.Applied] =
+     (state, write.mutation) match
+       case (_, Mutation.Authorize(_, _)) => Left(Failure.AlreadyExists)
+-      case (State.Authorized(limit), Mutation.Capture(amount)) =>
++      case (State.Authorized, Mutation.Capture(amount)) =>
++        val limit = total(State.Authorized)
+         if amount <= 0 then Left(Failure.InvalidAmount)
+         else if amount > limit then Left(Failure.ExceedsRemaining)
+         else if amount < limit then Left(Failure.PartialNotSupported)
+-        else Right(Payment.post(events, write, State.Captured(amount), amount, Some(amount)))
+-      case (State.Authorized(limit), Mutation.Expire) =>
+-        Right(Payment.post(events, write, State.Expired(limit), 0, None))
++        else Right(Payment.post(events, write, State.Captured, amount, Some(amount)))
++      case (State.Authorized, Mutation.Expire) =>
++        Right(Payment.post(events, write, State.Expired, 0, None))
+       case _ => Left(Failure.InvalidState)
+ 
+ object Payment:
+@@ -66,7 +61,7 @@ object Payment:
+     case Mutation.Authorize(amount, approved) =>
+       if amount <= 0 then Left(Failure.InvalidAmount)
+       else
+-        val state = if approved then State.Authorized(amount) else State.Declined
++        val state = if approved then State.Authorized else State.Declined
+         Right(post(Vector.empty, write, state, amount, None))
+     case _ => Left(Failure.UnknownPayment)
+ 

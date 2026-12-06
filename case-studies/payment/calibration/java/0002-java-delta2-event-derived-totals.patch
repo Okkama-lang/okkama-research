@@ -1,0 +1,98 @@
+diff --git a/implementations/java/PaymentLedger.java b/implementations/java/PaymentLedger.java
+index 4a34e39..1bdebdd 100644
+--- a/implementations/java/PaymentLedger.java
++++ b/implementations/java/PaymentLedger.java
+@@ -39,9 +39,7 @@ final class PaymentLedger implements PaymentViews.Observations {
+     record Event(String key, Status kind, long at, long amount) {}
+     record Snapshot(String payment, Status state, long authorized, long captured, long refunded) {}
+ 
+-    private record Payment(Status status, long authorized, long captured) {
+-        Snapshot snapshot(String id) { return new Snapshot(id, status, authorized, captured, 0); }
+-    }
++    private record Payment(Status status) {}
+     private record Applied(Payment next, Event event, Outcome outcome) implements Transition {}
+     private record IdempotencyKey(String payment, String key) {}
+     private record Replay(Write request, Outcome outcome) {}
+@@ -60,7 +58,7 @@ final class PaymentLedger implements PaymentViews.Observations {
+     }
+ 
+     @Override public Optional<Snapshot> summary(String payment) {
+-        return Optional.ofNullable(payments.get(payment)).map(value -> value.snapshot(payment));
++        return Optional.ofNullable(payments.get(payment)).map(value -> snapshot(payment, value));
+     }
+ 
+     @Override public Optional<List<Event>> events(String payment) {
+@@ -68,7 +66,16 @@ final class PaymentLedger implements PaymentViews.Observations {
+     }
+ 
+     @Override public List<Snapshot> summaries() {
+-        return payments.entrySet().stream().map(entry -> entry.getValue().snapshot(entry.getKey())).toList();
++        return payments.entrySet().stream().map(entry -> snapshot(entry.getKey(), entry.getValue())).toList();
++    }
++
++    private Snapshot snapshot(String id, Payment payment) {
++        var history = events.get(id);
++        return new Snapshot(id, payment.status(), total(history, Status.authorized), total(history, Status.captured), 0);
++    }
++
++    private static long total(List<Event> history, Status kind) {
++        return history.stream().filter(event -> event.kind() == kind).mapToLong(Event::amount).sum();
+     }
+ 
+     private Outcome write(Write request) {
+@@ -79,7 +86,7 @@ final class PaymentLedger implements PaymentViews.Observations {
+         }
+ 
+         var payment = payments.get(request.payment());
+-        Outcome outcome = switch (transition(request, payment)) {
++        Outcome outcome = switch (transition(request, payment, events.getOrDefault(request.payment(), List.of()))) {
+             case Failed failure -> failure;
+             case Applied applied -> {
+                 payments.put(request.payment(), applied.next());
+@@ -91,10 +98,10 @@ final class PaymentLedger implements PaymentViews.Observations {
+         return outcome;
+     }
+ 
+-    private static Transition transition(Write request, Payment payment) {
++    private static Transition transition(Write request, Payment payment, List<Event> history) {
+         return switch (request) {
+             case Authorize auth -> authorize(auth, payment);
+-            case Capture capture -> capture(capture, payment);
++            case Capture capture -> capture(capture, payment, history);
+             case Expire expire -> expire(expire, payment);
+         };
+     }
+@@ -103,18 +110,19 @@ final class PaymentLedger implements PaymentViews.Observations {
+         if (payment != null) return new Failed(Error.already_exists);
+         if (request.amount() <= 0) return new Failed(Error.invalid_amount);
+         var status = request.approved() ? Status.authorized : Status.declined;
+-        var next = new Payment(status, request.approved() ? request.amount() : 0, 0);
++        var next = new Payment(status);
+         return new Applied(next, new Event(request.key(), status, request.at(), request.amount()),
+             new Changed(request.payment(), status));
+     }
+ 
+-    private static Transition capture(Capture request, Payment payment) {
++    private static Transition capture(Capture request, Payment payment, List<Event> history) {
+         if (payment == null) return new Failed(Error.unknown_payment);
+         if (payment.status() != Status.authorized) return new Failed(Error.invalid_state);
+         if (request.amount() <= 0) return new Failed(Error.invalid_amount);
+-        if (request.amount() > payment.authorized()) return new Failed(Error.exceeds_remaining);
+-        if (request.amount() < payment.authorized()) return new Failed(Error.partial_not_supported);
+-        var next = new Payment(Status.captured, payment.authorized(), request.amount());
++        var authorized = total(history, Status.authorized);
++        if (request.amount() > authorized) return new Failed(Error.exceeds_remaining);
++        if (request.amount() < authorized) return new Failed(Error.partial_not_supported);
++        var next = new Payment(Status.captured);
+         return new Applied(next, new Event(request.key(), Status.captured, request.at(), request.amount()),
+             new Captured(request.payment(), Status.captured, request.amount()));
+     }
+@@ -122,7 +130,7 @@ final class PaymentLedger implements PaymentViews.Observations {
+     private static Transition expire(Expire request, Payment payment) {
+         if (payment == null) return new Failed(Error.unknown_payment);
+         if (payment.status() != Status.authorized) return new Failed(Error.invalid_state);
+-        var next = new Payment(Status.expired, payment.authorized(), 0);
++        var next = new Payment(Status.expired);
+         return new Applied(next, new Event(request.key(), Status.expired, request.at(), 0),
+             new Changed(request.payment(), Status.expired));
+     }

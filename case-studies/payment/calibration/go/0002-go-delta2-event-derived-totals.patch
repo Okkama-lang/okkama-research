@@ -1,0 +1,60 @@
+--- a/implementations/go/main.go
++++ b/implementations/go/main.go
+@@ -31,9 +31,8 @@
+ }
+ 
+ type payment struct {
+-	state                string
+-	authorized, captured int64
+-	history              []event
++	state   string
++	history []event
+ }
+ 
+ type summary struct {
+@@ -44,8 +43,18 @@
+ 	Refunded   int64  `json:"refunded"`
+ }
+ 
++func (p payment) movementTotal(kind string) int64 {
++	var total int64
++	for _, item := range p.history {
++		if item.Kind == kind {
++			total += item.Amount
++		}
++	}
++	return total
++}
++
+ func (p payment) view(id string) summary {
+-	return summary{Payment: id, State: p.state, Authorized: p.authorized, Captured: p.captured}
++	return summary{Payment: id, State: p.state, Authorized: p.movementTotal("authorized"), Captured: p.movementTotal("captured")}
+ }
+ 
+ type outcome struct {
+@@ -85,7 +94,6 @@
+ 		p.state = "declined"
+ 		if w.Approved {
+ 			p.state = "authorized"
+-			p.authorized = w.Amount
+ 		}
+ 	case "capture", "expire":
+ 		if !exists {
+@@ -101,14 +109,14 @@
+ 		if w.Amount <= 0 {
+ 			return fail("invalid_amount")
+ 		}
+-		if w.Amount > p.authorized {
++		authorized := p.movementTotal("authorized")
++		if w.Amount > authorized {
+ 			return fail("exceeds_remaining")
+ 		}
+-		if w.Amount < p.authorized {
++		if w.Amount < authorized {
+ 			return fail("partial_not_supported")
+ 		}
+ 		p.state = "captured"
+-		p.captured = w.Amount
+ 		result.Amount = w.Amount
+ 	}
+ 	result.Result = p.state

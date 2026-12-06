@@ -1,0 +1,66 @@
+--- a/implementations/rust/src/main.rs
++++ b/implementations/rust/src/main.rs
+@@ -79,8 +79,6 @@
+ 
+ struct Payment {
+     state: State,
+-    authorized: i64,
+-    captured: i64,
+     events: Vec<Event>,
+ }
+ 
+@@ -94,12 +92,20 @@
+ }
+ 
+ impl Payment {
++    fn total(&self, movement: State) -> i64 {
++        self.events
++            .iter()
++            .filter(|event| event.kind == movement)
++            .map(|event| event.amount)
++            .sum()
++    }
++
+     fn summary<'a>(&self, id: &'a str) -> Summary<'a> {
+         Summary {
+             payment: id,
+             state: self.state,
+-            authorized: self.authorized,
+-            captured: self.captured,
++            authorized: self.total(State::Authorized),
++            captured: self.total(State::Captured),
+             refunded: 0,
+         }
+     }
+@@ -140,8 +146,6 @@
+                     .entry(id.to_owned())
+                     .or_insert_with(|| Payment {
+                         state,
+-                        authorized: if approved { amount } else { 0 },
+-                        captured: 0,
+                         events: Vec::new(),
+                     });
+                 (p, amount, None)
+@@ -158,12 +162,11 @@
+                     return Err(DomainError::InvalidAmount);
+                 }
+                 use std::cmp::Ordering::*;
+-                match amount.cmp(&p.authorized) {
++                match amount.cmp(&p.total(State::Authorized)) {
+                     Less => return Err(DomainError::PartialNotSupported),
+                     Greater => return Err(DomainError::ExceedsRemaining),
+                     Equal => {}
+                 }
+-                p.captured = amount;
+                 p.state = State::Captured;
+                 (p, amount, Some(amount))
+             }
+@@ -185,7 +188,7 @@
+             at,
+             amount,
+         });
+-        debug_assert!(0 <= p.captured && p.captured <= p.authorized);
++        debug_assert!((0..=p.total(State::Authorized)).contains(&p.total(State::Captured)));
+         Ok(WriteResult {
+             state: p.state,
+             amount: recorded,

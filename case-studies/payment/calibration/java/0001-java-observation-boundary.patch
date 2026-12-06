@@ -1,0 +1,129 @@
+diff --git a/implementations/java/PaymentLedger.java b/implementations/java/PaymentLedger.java
+index c871745..4a34e39 100644
+--- a/implementations/java/PaymentLedger.java
++++ b/implementations/java/PaymentLedger.java
+@@ -1,13 +1,14 @@
+ import java.util.ArrayList;
+-import java.util.Comparator;
+ import java.util.HashMap;
+ import java.util.LinkedHashMap;
+ import java.util.List;
+ import java.util.Map;
++import java.util.Optional;
+ 
+ /** Serial, in-memory G01 ledger. No transport or fixture dependencies. */
+-final class PaymentLedger {
+-    sealed interface Command permits Write, ReadSummary, ReadTimeline, ReadSummaries {}
++final class PaymentLedger implements PaymentViews.Observations {
++    sealed interface Command permits Write, Read {}
++    sealed interface Read extends Command permits ReadSummary, ReadTimeline, ReadSummaries {}
+     sealed interface Write extends Command permits Authorize, Capture, Expire {
+         String payment();
+         String key();
+@@ -16,9 +17,9 @@ final class PaymentLedger {
+     record Authorize(String payment, String key, long at, long amount, boolean approved) implements Write {}
+     record Capture(String payment, String key, long at, long amount) implements Write {}
+     record Expire(String payment, String key, long at) implements Write {}
+-    record ReadSummary(String payment) implements Command {}
+-    record ReadTimeline(String payment) implements Command {}
+-    record ReadSummaries() implements Command {}
++    record ReadSummary(String payment) implements Read {}
++    record ReadTimeline(String payment) implements Read {}
++    record ReadSummaries() implements Read {}
+ 
+     enum Error {
+         unknown_payment, already_exists, invalid_state, invalid_amount,
+@@ -49,25 +50,27 @@ final class PaymentLedger {
+     private final Map<String, List<Event>> events = new HashMap<>();
+     private final Map<IdempotencyKey, Replay> replays = new HashMap<>();
+ 
++    private final PaymentViews views = new PaymentViews(this);
++
+     Outcome submit(Command command) {
+         return switch (command) {
+             case Write write -> write(write);
+-            case ReadSummary read -> {
+-                var state = payments.get(read.payment());
+-                yield state == null ? new Failed(Error.unknown_payment) : new Summary(state.snapshot(read.payment()));
+-            }
+-            case ReadTimeline read -> {
+-                var history = events.get(read.payment());
+-                yield history == null ? new Failed(Error.unknown_payment)
+-                    : new Timeline(history.stream()
+-                        .sorted(Comparator.comparingLong(Event::at).thenComparing(Event::key))
+-                        .toList());
+-            }
+-            case ReadSummaries ignored -> new Summaries(payments.entrySet().stream()
+-                .map(entry -> entry.getValue().snapshot(entry.getKey())).toList());
++            case Read read -> views.query(read);
+         };
+     }
+ 
++    @Override public Optional<Snapshot> summary(String payment) {
++        return Optional.ofNullable(payments.get(payment)).map(value -> value.snapshot(payment));
++    }
++
++    @Override public Optional<List<Event>> events(String payment) {
++        return Optional.ofNullable(events.get(payment)).map(List::copyOf);
++    }
++
++    @Override public List<Snapshot> summaries() {
++        return payments.entrySet().stream().map(entry -> entry.getValue().snapshot(entry.getKey())).toList();
++    }
++
+     private Outcome write(Write request) {
+         var id = new IdempotencyKey(request.payment(), request.key());
+         var previous = replays.get(id);
+diff --git a/implementations/java/PaymentViews.java b/implementations/java/PaymentViews.java
+new file mode 100644
+index 0000000..78c7d6b
+--- /dev/null
++++ b/implementations/java/PaymentViews.java
+@@ -0,0 +1,37 @@
++import java.util.Comparator;
++import java.util.List;
++import java.util.Optional;
++
++/** Typed read-side clients. They depend on observations, not stored payment fields. */
++final class PaymentViews {
++    interface Observations {
++        Optional<PaymentLedger.Snapshot> summary(String payment);
++        Optional<List<PaymentLedger.Event>> events(String payment);
++        List<PaymentLedger.Snapshot> summaries();
++    }
++
++    private final Observations source;
++
++    PaymentViews(Observations source) { this.source = source; }
++
++    PaymentLedger.Outcome query(PaymentLedger.Read read) {
++        return switch (read) {
++            case PaymentLedger.ReadSummary summary ->
++                source.summary(summary.payment())
++                    .<PaymentLedger.Outcome>map(PaymentLedger.Summary::new)
++                    .orElseGet(PaymentViews::unknownPayment);
++            case PaymentLedger.ReadTimeline timeline ->
++                source.events(timeline.payment())
++                    .<PaymentLedger.Outcome>map(history -> new PaymentLedger.Timeline(history.stream()
++                        .sorted(Comparator.comparingLong(PaymentLedger.Event::at)
++                            .thenComparing(PaymentLedger.Event::key))
++                        .toList()))
++                    .orElseGet(PaymentViews::unknownPayment);
++            case PaymentLedger.ReadSummaries ignored -> new PaymentLedger.Summaries(source.summaries());
++        };
++    }
++
++    private static PaymentLedger.Failed unknownPayment() {
++        return new PaymentLedger.Failed(PaymentLedger.Error.unknown_payment);
++    }
++}
+diff --git a/implementations/java/build.sh b/implementations/java/build.sh
+index b7f34c1..ad0a4de 100644
+--- a/implementations/java/build.sh
++++ b/implementations/java/build.sh
+@@ -31,4 +31,4 @@ compile_cp="jackson-annotations-2.18.3.jar:jackson-core-2.18.3.jar:jackson-datab
+ java -version
+ java -jar ecj-3.39.0.jar -version
+ java -jar ecj-3.39.0.jar --release 21 -proc:none \
+-    -cp "$compile_cp" -d "$out/classes" "$src/Main.java" "$src/PaymentLedger.java"
++    -cp "$compile_cp" -d "$out/classes" "$src/Main.java" "$src/PaymentLedger.java" "$src/PaymentViews.java"

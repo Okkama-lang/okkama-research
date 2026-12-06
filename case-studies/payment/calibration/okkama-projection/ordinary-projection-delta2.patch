@@ -1,0 +1,62 @@
+--- a/implementations/okkama/ledger.ok
++++ b/implementations/okkama/ledger.ok
+@@ -110,7 +110,8 @@
+ object Payment {
+     has id is string;
+     has status is PaymentState;
+-    has authorized, captured is int;
++    // Baseline cardinality invariant: one authorization decision, followed by
++    // at most one terminal movement (full capture or expiry).
+     has journal is @Movement;
+ 
+     Payment(id is string, key is string, at is int, requested is int, approved is bool) {
+@@ -122,13 +123,6 @@
+             PaymentState.declined;
+         };
+         status = initial;
+-        authorized = if approved {
+-            requested;
+-        }
+-        else {
+-            0;
+-        };
+-        captured = 0;
+         journal = [Movement(id: key, when: at, kind: initial, amount: requested)];
+     }
+ 
+@@ -137,6 +131,19 @@
+     }
+ 
+     summary() is PaymentSummary {
++        let origin = journal[0];
++        let authorized = if origin.state() == PaymentState.authorized {
++            origin.amount();
++        }
++        else {
++            0;
++        };
++        let captured = if status == PaymentState.captured {
++            journal[1].amount();
++        }
++        else {
++            0;
++        };
+         PaymentSummary(
+             id: id,
+             status: status,
+@@ -153,6 +160,7 @@
+         if amount <= 0 {
+             return PaymentChange.refused(DeclinedCommand.invalid_amount);
+         }
++        let authorized = journal[0].amount();
+         if amount > authorized {
+             return PaymentChange.refused(DeclinedCommand.exceeds_remaining);
+         }
+@@ -173,7 +181,6 @@
+ 
+     hidden record(key is string, at is int, next_state is PaymentState, amount is int) is ^Payment {
+         ^status = next_state;
+-        ^captured = amount;
+         ^journal = journal + [Movement(id: key, when: at, kind: next_state, amount: amount)];
+     }
+ 

@@ -1,0 +1,82 @@
+--- a/implementations/rust/src/main.rs
++++ b/implementations/rust/src/main.rs
+@@ -1,3 +1,5 @@
++mod consumer;
++
+ use serde::{Deserialize, Serialize};
+ use std::collections::{BTreeMap, HashMap};
+ use std::io::{self, BufRead, Write};
+@@ -203,25 +205,30 @@
+         outcome
+     }
+ 
++    fn summary(&self, id: &str) -> Option<Summary<'_>> {
++        self.payments.get_key_value(id).map(|(id, p)| p.summary(id))
++    }
++
++    fn summaries(&self) -> impl Iterator<Item = Summary<'_>> {
++        self.payments.iter().map(|(id, p)| p.summary(id))
++    }
++
++    fn timeline(&self, id: &str) -> Option<Vec<&Event>> {
++        let payment = self.payments.get(id)?;
++        let mut events: Vec<_> = payment.events.iter().collect();
++        events.sort_unstable_by(|a, b| (a.at, &a.key).cmp(&(b.at, &b.key)));
++        Some(events)
++    }
++
+     fn handle(&mut self, command: Command) -> Answer<'_> {
+         match command {
+-            Command::Summary { payment } => self.payments.get_key_value(&payment).map_or_else(
+-                || Answer::error(DomainError::UnknownPayment),
+-                |(id, p)| Answer::Summary {
+-                    summary: p.summary(id),
+-                },
+-            ),
+-            Command::Summaries => Answer::Summaries {
+-                summaries: self.payments.iter().map(|(id, p)| p.summary(id)).collect(),
+-            },
+-            Command::Timeline { payment } => self.payments.get(&payment).map_or_else(
+-                || Answer::error(DomainError::UnknownPayment),
+-                |p| {
+-                    let mut timeline: Vec<_> = p.events.iter().collect();
+-                    timeline.sort_unstable_by(|a, b| (a.at, &a.key).cmp(&(b.at, &b.key)));
+-                    Answer::Timeline { timeline }
+-                },
+-            ),
++            Command::Summary { payment } => {
++                consumer::observe(self, consumer::Query::Summary(&payment))
++            }
++            Command::Summaries => consumer::observe(self, consumer::Query::Summaries),
++            Command::Timeline { payment } => {
++                consumer::observe(self, consumer::Query::Timeline(&payment))
++            }
+             Command::Authorize {
+                 payment,
+                 key,
+--- /dev/null
++++ b/implementations/rust/src/consumer.rs
+@@ -0,0 +1,23 @@
++//! Read-only query consumer; depends on observation methods, not stored totals.
++use super::{Answer, DomainError, Ledger};
++
++pub(super) enum Query<'a> {
++    Summary(&'a str),
++    Summaries,
++    Timeline(&'a str),
++}
++
++pub(super) fn observe<'a>(ledger: &'a Ledger, query: Query<'_>) -> Answer<'a> {
++    let absent = || Answer::error(DomainError::UnknownPayment);
++    match query {
++        Query::Summary(id) => ledger
++            .summary(id)
++            .map_or_else(absent, |summary| Answer::Summary { summary }),
++        Query::Summaries => Answer::Summaries {
++            summaries: ledger.summaries().collect(),
++        },
++        Query::Timeline(id) => ledger
++            .timeline(id)
++            .map_or_else(absent, |timeline| Answer::Timeline { timeline }),
++    }
++}

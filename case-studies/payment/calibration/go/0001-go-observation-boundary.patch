@@ -1,0 +1,101 @@
+--- a/implementations/go/main.go
++++ b/implementations/go/main.go
+@@ -130,34 +130,44 @@
+ 	return r
+ }
+ 
++func (l *ledger) summary(id string) (summary, bool) {
++	p, known := l.payments[id]
++	if !known {
++		return summary{}, false
++	}
++	return p.view(id), true
++}
++
++func (l *ledger) summaries() []summary {
++	list := make([]summary, 0, len(l.payments))
++	for id, p := range l.payments {
++		list = append(list, p.view(id))
++	}
++	sort.Slice(list, func(i, j int) bool { return list[i].Payment < list[j].Payment })
++	return list
++}
++
++func (l *ledger) timeline(id string) ([]event, bool) {
++	p, known := l.payments[id]
++	if !known {
++		return nil, false
++	}
++	events := append([]event{}, p.history...)
++	sort.Slice(events, func(i, j int) bool {
++		if events[i].At != events[j].At {
++			return events[i].At < events[j].At
++		}
++		return events[i].Key < events[j].Key
++	})
++	return events, true
++}
++
+ func (l *ledger) handle(w write) (outcome, error) {
+ 	switch w.Op {
+ 	case "authorize", "capture", "expire":
+ 		return l.replayWrite(w), nil
+-	case "summaries":
+-		list := make([]summary, 0, len(l.payments))
+-		for id, p := range l.payments {
+-			list = append(list, p.view(id))
+-		}
+-		sort.Slice(list, func(i, j int) bool { return list[i].Payment < list[j].Payment })
+-		return outcome{Summaries: &list}, nil
+-	case "summary", "timeline":
+-		p, ok := l.payments[w.Payment]
+-		if !ok {
+-			return fail("unknown_payment"), nil
+-		}
+-		if w.Op == "summary" {
+-			v := p.view(w.Payment)
+-			return outcome{Summary: &v}, nil
+-		}
+-		events := append([]event{}, p.history...)
+-		sort.Slice(events, func(i, j int) bool {
+-			if events[i].At != events[j].At {
+-				return events[i].At < events[j].At
+-			}
+-			return events[i].Key < events[j].Key
+-		})
+-		return outcome{Timeline: &events}, nil
++	case "summaries", "summary", "timeline":
++		return observe(l, w), nil
+ 	default:
+ 		return outcome{}, fmt.Errorf("unknown operation %q", w.Op)
+ 	}
+--- /dev/null
++++ b/implementations/go/consumer.go
+@@ -0,0 +1,27 @@
++package main
++
++// paymentObservations is the stable read-only boundary used by the query client.
++type paymentObservations interface {
++	summary(id string) (summary, bool)
++	summaries() []summary
++	timeline(id string) ([]event, bool)
++}
++
++func observe(reader paymentObservations, request write) outcome {
++	switch request.Op {
++	case "summaries":
++		list := reader.summaries()
++		return outcome{Summaries: &list}
++	case "summary":
++		s, known := reader.summary(request.Payment)
++		if known {
++			return outcome{Summary: &s}
++		}
++	case "timeline":
++		events, known := reader.timeline(request.Payment)
++		if known {
++			return outcome{Timeline: &events}
++		}
++	}
++	return fail("unknown_payment")
++}
