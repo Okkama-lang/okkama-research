@@ -1,0 +1,16 @@
+module example;
+
+import "io/stdout" take Stdout;
+
+object Amount {
+    Amount();
+
+    units(value is int) is int {
+        value;
+    }
+}
+
+main() is int {
+    Stdout().writeln(Amount().units(2.0.int()).string());
+    0;
+}

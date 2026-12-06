@@ -1,0 +1,19 @@
+module example;
+
+import "io/stdout" take Stdout;
+
+object Counter {
+    has value is int;
+
+    Counter(:value);
+
+    increment() is int {
+        self.value = value + 1;
+        value;
+    }
+}
+
+main() is int {
+    Stdout().writeln(Counter(value: 2).increment().string());
+    0;
+}

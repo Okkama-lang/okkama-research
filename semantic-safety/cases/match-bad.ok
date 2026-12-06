@@ -1,0 +1,22 @@
+module example;
+
+import "io/stdout" take Stdout;
+
+enum Delivery = (queued, sent);
+
+object Message {
+    Message();
+
+    code(status is Delivery) is int {
+        match status {
+            case Delivery.queued {
+                0;
+            }
+        };
+    }
+}
+
+main() is int {
+    Stdout().writeln(Message().code(Delivery.sent).string());
+    0;
+}
