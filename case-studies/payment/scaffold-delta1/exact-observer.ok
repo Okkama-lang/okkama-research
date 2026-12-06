@@ -1,0 +1,68 @@
+module f0_scaffold;
+
+import "io/stdout" take Stdout;
+
+role HistoricalReading {
+    historical(payment is Payment) is void;
+}
+
+role CurrentReading {
+    current(payment is Payment) is void;
+}
+
+role OutcomeReading {
+    outcome(result is Outcome<Payment>) is void;
+}
+
+object ExactObserver does HistoricalReading, CurrentReading, OutcomeReading {
+    ExactObserver();
+
+    historical(payment is Payment) is void {
+        Stdout().writeln("historical " + self.snapshot(payment::Summary));
+    }
+
+    current(payment is Payment) is void {
+        Stdout().writeln("current " + self.snapshot(payment::Summary));
+    }
+
+    outcome(result is Outcome<Payment>) is void {
+        match result {
+            case Outcome.delivered(value) {
+                Stdout().writeln("outcome delivered " + self.snapshot(value::Summary));
+            }
+            case Outcome.refused(reason) {
+                Stdout().writeln("outcome refused " + reason);
+            }
+        };
+    }
+
+    hidden snapshot(view is Payment::Summary) is string {
+        let phase = match view::state {
+            case Phase.authorized {
+                "authorized";
+            }
+            case Phase.declined {
+                "declined";
+            }
+            case Phase.partially_captured {
+                "partially_captured";
+            }
+            case Phase.captured {
+                "captured";
+            }
+            case Phase.partially_refunded {
+                "partially_refunded";
+            }
+            case Phase.refunded {
+                "refunded";
+            }
+            case Phase.expired {
+                "expired";
+            }
+        };
+        "state=" + phase + " authorized=" + view::authorized.string() +
+            " captured=" + view::amount.string() +
+            " refunded=" + view::refunded.string() +
+            " events=" + view::events.string();
+    }
+}

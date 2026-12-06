@@ -1,0 +1,192 @@
+module recurring_billing;
+
+object Rate {
+    has p, v is string;
+    has n is int;
+
+    Rate(:p, :v, :n);
+
+    cap Observation {
+        plan is string {
+            p;
+        }
+
+        version is string {
+            v;
+        }
+
+        price is int {
+            n;
+        }
+    }
+}
+
+object Subscription {
+    has sid is string;
+    has phase is string;
+    has rate is Rate;
+    has from, boundary is int;
+    has pending is bool;
+    has reason is string;
+    has switched is int;
+
+    Subscription(:sid, :phase, :rate, :from, :boundary, :pending, :reason, :switched);
+
+    cap Observation {
+        id is string {
+            sid;
+        }
+
+        state is string {
+            phase;
+        }
+
+        rate is Rate {
+            rate;
+        }
+
+        start_day is int {
+            from;
+        }
+
+        end_day is int {
+            boundary;
+        }
+
+        pending is bool {
+            pending;
+        }
+
+        reason is string {
+            reason;
+        }
+
+        last_switch is int {
+            switched;
+        }
+    }
+
+    cancellation(value is bool) is ^Subscription {
+        ^pending = value;
+    }
+
+    choose(new_rate is Rate, day is int) is ^Subscription {
+        ^rate = new_rate;
+        ^switched = day;
+    }
+
+    open(day is int) is ^Subscription {
+        ^phase = "active";
+        ^from = day;
+        ^boundary = day + 30;
+        ^pending = false;
+    }
+
+    end(cause is string) is ^Subscription {
+        ^phase = "ended";
+        ^pending = false;
+        ^reason = cause;
+    }
+}
+
+object Invoice {
+    has sid is string;
+    has start is int;
+    has rate is Rate;
+    has status, decision is string;
+    has tried_at is int;
+
+    Invoice(:sid, :start, :rate, :status, :decision, :tried_at);
+
+    cap Observation {
+        id is string {
+            sid;
+        }
+
+        start_day is int {
+            start;
+        }
+
+        issued_day is int {
+            start + 30;
+        }
+
+        rate is Rate {
+            rate;
+        }
+
+        state is string {
+            status;
+        }
+
+        attempted_at is int {
+            tried_at;
+        }
+
+        decision is string {
+            decision;
+        }
+    }
+
+    collect(day is int, outcome is string) is ^Invoice {
+        ^tried_at = day;
+        ^decision = outcome;
+        ^status = if outcome == "success" {
+            "paid";
+        }
+        else {
+            "exhausted";
+        };
+    }
+}
+
+enum Write = (
+    advance(day is int),
+    start(id is string, plan is string, trial is bool),
+    cancel(id is string),
+    reactivate(id is string),
+    switch_plan(id is string, plan is string),
+    attempt(id is string, start is int, decision is string)
+);
+
+enum Event = (
+    trial_started(sub is Subscription),
+    cycle_opened(sub is Subscription),
+    cancellation_scheduled(sub is Subscription, at is int),
+    cancellation_cleared(sub is Subscription, at is int),
+    plan_switched(sub is Subscription, prior_plan is string),
+    invoice_issued(invoice is Invoice),
+    service_ended(sub is Subscription),
+    collection_attempted(invoice is Invoice)
+);
+
+enum Outcome = (
+    day(at is int),
+    sub(value is Subscription),
+    invoice(value is Invoice),
+    invoices(values is @Invoice),
+    refused(code is string)
+);
+
+object Receipt {
+    has original is Write;
+    has value is Outcome;
+    has facts is @Event;
+
+    Receipt(:original, :value, :facts);
+
+    result() is Outcome {
+        value;
+    }
+
+    events() is @Event {
+        facts;
+    }
+
+    replay(command is Write) is Receipt {
+        if command == original {
+            return self;
+        }
+        Receipt(original: command, value: Outcome.refused("key_conflict"), facts: []);
+    }
+}

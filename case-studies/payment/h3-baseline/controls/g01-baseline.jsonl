@@ -1,0 +1,16 @@
+{"in":{"step":"s01","op":"capture","payment":"p2","key":"early","amount":50,"at":9},"out":{"step":"s01","error":"unknown_payment"}}
+{"in":{"step":"s02","op":"authorize","payment":"p2","key":"k2","amount":100,"at":20,"approved":true},"out":{"step":"s02","payment":"p2","result":"authorized"}}
+{"in":{"step":"s03","op":"capture","payment":"p2","key":"early","amount":50,"at":9},"out":{"step":"s03","error":"unknown_payment"}}
+{"in":{"step":"s04","op":"capture","payment":"p2","key":"bad","amount":0,"at":20},"out":{"step":"s04","error":"invalid_amount"}}
+{"in":{"step":"s05","op":"capture","payment":"p2","key":"over","amount":101,"at":20},"out":{"step":"s05","error":"exceeds_remaining"}}
+{"in":{"step":"s06","op":"capture","payment":"p2","key":"k10","amount":100,"at":20},"out":{"step":"s06","payment":"p2","result":"captured","amount":100}}
+{"in":{"step":"s07","op":"capture","payment":"p2","key":"k10","amount":100,"at":21},"out":{"step":"s07","error":"key_conflict"}}
+{"in":{"step":"s08","op":"capture","payment":"p2","key":"k10","amount":100,"at":20},"out":{"step":"s08","payment":"p2","result":"captured","amount":100}}
+{"in":{"step":"s09","op":"capture","payment":"p2","key":"fresh","amount":0,"at":21},"out":{"step":"s09","error":"invalid_state"}}
+{"in":{"step":"s10","op":"capture","payment":"p2","key":"bad","amount":0,"at":20},"out":{"step":"s10","error":"invalid_amount"}}
+{"in":{"step":"s11","op":"timeline","payment":"p2"},"out":{"step":"s11","timeline":[{"key":"k10","kind":"captured","at":20,"amount":100},{"key":"k2","kind":"authorized","at":20,"amount":100}]}}
+{"in":{"step":"s12","op":"authorize","payment":"p1","key":"a","amount":30,"at":40,"approved":true},"out":{"step":"s12","payment":"p1","result":"authorized"}}
+{"in":{"step":"s13","op":"expire","payment":"p1","key":"z","at":30},"out":{"step":"s13","payment":"p1","result":"expired"}}
+{"in":{"step":"s14","op":"timeline","payment":"p1"},"out":{"step":"s14","timeline":[{"key":"z","kind":"expired","at":30,"amount":0},{"key":"a","kind":"authorized","at":40,"amount":30}]}}
+{"in":{"step":"s15","op":"summary","payment":"p1"},"out":{"step":"s15","summary":{"payment":"p1","state":"expired","authorized":30,"captured":0,"refunded":0}}}
+{"in":{"step":"s16","op":"summaries"},"out":{"step":"s16","summaries":[{"payment":"p1","state":"expired","authorized":30,"captured":0,"refunded":0},{"payment":"p2","state":"captured","authorized":100,"captured":100,"refunded":0}]}}

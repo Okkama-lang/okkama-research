@@ -1,0 +1,37 @@
+module f0_scaffold;
+
+import "io/stdout" take Stdout;
+
+object Consumer {
+    Consumer();
+
+    historical(payment is Payment) is void {
+        Stdout().writeln("historical " + self.snapshot(payment));
+    }
+
+    current(payment is Payment) is void {
+        Stdout().writeln("current " + self.snapshot(payment));
+    }
+
+    outcome(result is Outcome<Payment>) is void {
+        match result {
+            case Outcome.delivered(value) {
+                Stdout().writeln("outcome delivered " + self.snapshot(value));
+            }
+            case Outcome.refused(reason) {
+                Stdout().writeln("outcome refused " + reason);
+            }
+        };
+    }
+
+    hidden snapshot(payment is Payment) is string {
+        let view = payment::Summary;
+        let phase = if view::state == Phase.captured {
+            "captured";
+        }
+        else {
+            "authorized";
+        };
+        phase + " amount=" + view::amount.string() + " events=" + view::events.string();
+    }
+}

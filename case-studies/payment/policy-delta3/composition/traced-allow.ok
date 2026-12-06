@@ -1,0 +1,9 @@
+module f0_scaffold;
+
+object RefundComposition {
+    RefundComposition();
+
+    policy() is RefundPolicy {
+        TracingRefundPolicy(delegate: AllowEligible());
+    }
+}

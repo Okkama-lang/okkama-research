@@ -99,3 +99,5 @@ These finite controls are not a formal equivalence proof over all inputs,
 or an acceptance result for any concealed case. Final F0 still requires
 freezing the exact candidate/caller/consumer set and toolchain manifest;
 this folder supplies the runnable matched scaffold and public evidence only.
+
+See [OBSERVERS.md](OBSERVERS.md) for the new exact typed observer and recorder controls.

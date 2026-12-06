@@ -1,0 +1,50 @@
+module payment_pilot;
+
+import "cell" take Cell;
+import "io/stdin" take Stdin;
+import "io/stdout" take Stdout;
+import "json" take Json, JsonField, ParsedJson;
+
+main() is int {
+    let wire = Wire();
+    let output = Stdout();
+    let state = Cell(Ledger());
+    for Stdin() -> line {
+        let ledger = state.value();
+        let command = ParsedJson(line).root();
+        let step = command.text("step");
+        let operation = command.text("op");
+        if operation == "summaries" {
+            let summaries = SummaryConsumer().all(ledger);
+            output.writeln(
+                Json(JsonField("step", step), JsonField("summaries", Json(items: summaries)))
+                    .string()
+            );
+            next;
+        }
+        let id = command.text("payment");
+        if operation == "summary" || operation == "timeline" {
+            let response = MembershipConsumer().read(ledger, id, step, operation);
+            output.writeln(response.string());
+            next;
+        }
+        let write = match operation {
+            case "authorize" {
+                Write.authorize(command.int("amount"), command.boolean("approved"));
+            }
+            case "capture" {
+                Write.capture(command.int("amount"));
+            }
+            case "expire" {
+                Write.expire;
+            }
+            else {
+                panic "unexpected validated operation";
+            }
+        };
+        let execution = ledger.execute(id, command.text("key"), command.int("at"), write);
+        state.replace(execution.ledger());
+        output.writeln(wire.write_json(step, id, execution.result()).string());
+    }
+    0;
+}

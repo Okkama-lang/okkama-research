@@ -1,0 +1,23 @@
+module payment_pilot;
+
+import "json" take Json, JsonField;
+
+object TimelineConsumer {
+    TimelineConsumer();
+
+    ordered(payment is Payment) is @Json {
+        payment.timeline().map() -> event {
+            self.render(event);
+        };
+    }
+
+    hidden render(event is Movement) is Json {
+        let observation = event::Observation;
+        Json(
+            JsonField("key", observation::key),
+            JsonField("kind", Wire().state_name(observation::state)),
+            JsonField("at", observation::at),
+            JsonField("amount", observation::amount)
+        );
+    }
+}

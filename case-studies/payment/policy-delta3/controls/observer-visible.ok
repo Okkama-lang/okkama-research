@@ -1,0 +1,5 @@
+module f0_scaffold;
+
+main() is int {
+    ObservationControl().run(true);
+}

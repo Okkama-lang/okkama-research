@@ -1,0 +1,233 @@
+--- a/implementations/okkama/main.ok
++++ b/implementations/okkama/main.ok
+@@ -34,7 +34,7 @@
+                     if operation == "summary" {
+                         Json(
+                             JsonField("step", step),
+-                            JsonField("summary", wire.summary_json(payment::Summary))
++                            JsonField("summary", wire.summary_json(payment.summary()))
+                         );
+                     }
+                     else {
+--- a/implementations/okkama/ledger.ok
++++ b/implementations/okkama/ledger.ok
+@@ -25,6 +25,31 @@
+     refused(reason is DeclinedCommand)
+ );
+ 
++object MovementObservation {
++    has id is string;
++    has when is int;
++    has kind is PaymentState;
++    has magnitude is int;
++
++    MovementObservation(:id, :when, :kind, :magnitude);
++
++    key() is string {
++        id;
++    }
++
++    at() is int {
++        when;
++    }
++
++    state() is PaymentState {
++        kind;
++    }
++
++    amount() is int {
++        magnitude;
++    }
++}
++
+ object Movement {
+     has id is string;
+     has when is int;
+@@ -33,22 +58,52 @@
+ 
+     Movement(:id, :when, :kind, :amount);
+ 
+-    cap Observation {
+-        key is string {
+-            id;
+-        }
++    key() is string {
++        id;
++    }
+ 
+-        at is int {
+-            when;
+-        }
++    at() is int {
++        when;
++    }
+ 
+-        state is PaymentState {
+-            kind;
+-        }
++    state() is PaymentState {
++        kind;
++    }
+ 
+-        amount is int {
+-            amount;
+-        }
++    amount() is int {
++        amount;
++    }
++
++    observation() is MovementObservation {
++        MovementObservation(id: id, when: when, kind: kind, magnitude: amount);
++    }
++}
++
++object PaymentSummary {
++    has id is string;
++    has status is PaymentState;
++    has authorized_total, captured_total, refunded_total is int;
++
++    PaymentSummary(:id, :status, :authorized_total, :captured_total, :refunded_total);
++
++    payment() is string {
++        id;
++    }
++
++    state() is PaymentState {
++        status;
++    }
++
++    authorized() is int {
++        authorized_total;
++    }
++
++    captured() is int {
++        captured_total;
++    }
++
++    refunded() is int {
++        refunded_total;
+     }
+ }
+ 
+@@ -77,26 +132,18 @@
+         journal = [Movement(id: key, when: at, kind: initial, amount: requested)];
+     }
+ 
+-    cap Summary {
+-        payment is string {
+-            id;
+-        }
+-
+-        state is PaymentState {
+-            status;
+-        }
+-
+-        authorized is int {
+-            authorized;
+-        }
+-
+-        captured is int {
+-            captured;
+-        }
++    state() is PaymentState {
++        status;
++    }
+ 
+-        refunded is int {
+-            0;
+-        }
++    summary() is PaymentSummary {
++        PaymentSummary(
++            id: id,
++            status: status,
++            authorized_total: authorized,
++            captured_total: captured,
++            refunded_total: 0
++        );
+     }
+ 
+     capture(key is string, at is int, amount is int) is PaymentChange {
+@@ -130,21 +177,21 @@
+         ^journal = journal + [Movement(id: key, when: at, kind: next_state, amount: amount)];
+     }
+ 
+-    timeline() is @Movement {
++    timeline() is @MovementObservation {
+         let by_key is SortedBy<Movement, string> = SortedBy(
+             origin: journal,
+             key: (event is Movement) is string {
+-                event::Observation::key;
++                event.key();
+             }
+         );
+         let by_time is SortedBy<Movement, int> = SortedBy(
+             origin: by_key,
+             key: (event is Movement) is int {
+-                event::Observation::at;
++                event.at();
+             }
+         );
+         (0..by_time.size()).map() -> index {
+-            by_time.item(index);
++            by_time.item(index).observation();
+         };
+     }
+ }
+@@ -227,7 +274,7 @@
+                     requested: amount,
+                     approved: approved
+                 );
+-                PaymentChange.posted(created, created::Summary::state, 0);
++                PaymentChange.posted(created, created.state(), 0);
+             }
+             case Write.capture(amount) {
+                 if !payments.has(payment) {
+@@ -251,9 +298,9 @@
+         Maybe.none;
+     }
+ 
+-    summaries() is @Payment::Summary {
++    summaries() is @PaymentSummary {
+         payments.keys().map() -> id {
+-            payments[id]::Summary;
++            payments[id].summary();
+         };
+     }
+ }
+--- a/implementations/okkama/wire.ok
++++ b/implementations/okkama/wire.ok
+@@ -48,23 +48,22 @@
+         };
+     }
+ 
+-    summary_json(summary is Payment::Summary) is Json {
++    summary_json(summary is PaymentSummary) is Json {
+         Json(
+-            JsonField("payment", summary::payment),
+-            JsonField("state", self.state_name(summary::state)),
+-            JsonField("authorized", summary::authorized),
+-            JsonField("captured", summary::captured),
+-            JsonField("refunded", summary::refunded)
++            JsonField("payment", summary.payment()),
++            JsonField("state", self.state_name(summary.state())),
++            JsonField("authorized", summary.authorized()),
++            JsonField("captured", summary.captured()),
++            JsonField("refunded", summary.refunded())
+         );
+     }
+ 
+-    movement_json(event is Movement) is Json {
+-        let observation = event::Observation;
++    movement_json(observation is MovementObservation) is Json {
+         Json(
+-            JsonField("key", observation::key),
+-            JsonField("kind", self.state_name(observation::state)),
+-            JsonField("at", observation::at),
+-            JsonField("amount", observation::amount)
++            JsonField("key", observation.key()),
++            JsonField("kind", self.state_name(observation.state())),
++            JsonField("at", observation.at()),
++            JsonField("amount", observation.amount())
+         );
+     }
+ 

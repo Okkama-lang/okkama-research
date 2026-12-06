@@ -1,0 +1,71 @@
+module f0_scaffold;
+
+object ObservationControl {
+    ObservationControl();
+
+    run(visible is bool) is int {
+        let recorder = DispatchRecorder(visible: visible, diagnostic: true);
+        let same = ExactObserver();
+        let historical is HistoricalReading = same;
+        let current is CurrentReading = same;
+        let outcome is OutcomeReading = same;
+        let wire is Transport<Payment> = Transport();
+
+        let original = Fixture().reset();
+        let declined = Payment(status: Phase.declined, authorized: 0, captured: 0, events: 1);
+        historical.historical(original);
+        historical.historical(declined);
+
+        try {
+            let unexpected = wire.plain(original.capture(0, "capture-zero", recorder));
+            current.current(unexpected);
+            panic "zero capture succeeded";
+        }
+        catch CaptureError.invalid_amount {
+            let refusal is Outcome<Payment> = Outcome.refused("invalid_amount");
+            outcome.outcome(wire.outcome(refusal));
+        };
+        let partial = wire.plain(original.capture(30, "capture-part", recorder));
+        current.current(partial);
+        try {
+            let unexpected = wire.plain(partial.expire("expiry-late", recorder));
+            current.current(unexpected);
+            panic "late expiry succeeded";
+        }
+        catch CaptureError.invalid_state {
+            let refusal is Outcome<Payment> = Outcome.refused("invalid_state");
+            outcome.outcome(wire.outcome(refusal));
+        };
+
+        let captured = wire.plain(partial.capture(70, "capture-rest", recorder));
+        let capture_response is Outcome<Payment> = Outcome.delivered(captured);
+        outcome.outcome(wire.outcome(capture_response));
+        let partial_refund = wire.plain(
+            captured.refund(40, "refund-part", recorder, AllowEligible())
+        );
+        current.current(partial_refund);
+
+        try {
+            let unexpected = wire.plain(
+                partial_refund.refund(61, "refund-excess", recorder, AllowEligible())
+            );
+            current.current(unexpected);
+            panic "excess refund succeeded";
+        }
+        catch CaptureError.exceeds_remaining {
+            let refusal is Outcome<Payment> = Outcome.refused("exceeds_remaining");
+            outcome.outcome(wire.outcome(refusal));
+        };
+
+        let refunded = wire.plain(
+            partial_refund.refund(60, "refund-rest", recorder, AllowEligible())
+        );
+        let refund_response is Outcome<Payment> = Outcome.delivered(refunded);
+        outcome.outcome(wire.outcome(refund_response));
+        let expired = wire.plain(original.expire("expiry-independent", recorder));
+        current.current(expired);
+        historical.historical(original);
+
+        0;
+    }
+}

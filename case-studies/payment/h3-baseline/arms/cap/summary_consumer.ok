@@ -1,0 +1,27 @@
+module payment_pilot;
+
+import "json" take Json, JsonField;
+
+object SummaryConsumer {
+    SummaryConsumer();
+
+    one(payment is Payment) is Json {
+        self.render(payment::Summary);
+    }
+
+    all(ledger is Ledger) is @Json {
+        ledger.summaries().map() -> summary {
+            self.render(summary);
+        };
+    }
+
+    hidden render(summary is Payment::Summary) is Json {
+        Json(
+            JsonField("payment", summary::payment),
+            JsonField("state", Wire().state_name(summary::state)),
+            JsonField("authorized", summary::authorized),
+            JsonField("captured", summary::captured),
+            JsonField("refunded", summary::refunded)
+        );
+    }
+}

@@ -1,0 +1,27 @@
+module payment_pilot;
+
+import "json" take Json, JsonField;
+
+object MembershipConsumer {
+    MembershipConsumer();
+
+    read(ledger is Ledger, id is string, step is string, operation is string) is Json {
+        match ledger.payment(id) {
+            case Maybe.none {
+                Json(JsonField("step", step), JsonField("error", "unknown_payment"));
+            }
+            case Maybe.some(payment) {
+                if operation == "summary" {
+                    Json(
+                        JsonField("step", step),
+                        JsonField("summary", SummaryConsumer().one(payment))
+                    );
+                }
+                else {
+                    let events = TimelineConsumer().ordered(payment);
+                    Json(JsonField("step", step), JsonField("timeline", Json(items: events)));
+                }
+            }
+        };
+    }
+}

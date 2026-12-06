@@ -1,6 +1,6 @@
 module f0_scaffold;
 
-import "io/stdout" take Stdout;
+import "io/stdout" take Stdout, Stderr;
 
 enum Phase = (
     authorized,
@@ -42,17 +42,26 @@ object Transport<T> {
 }
 
 object DispatchRecorder {
-    has visible is bool;
+    has visible, diagnostic is bool;
 
     DispatchRecorder() {
         visible = true;
+        diagnostic = false;
     }
 
-    DispatchRecorder(:visible);
+    DispatchRecorder(visible is bool) {
+        self.visible = visible;
+        diagnostic = false;
+    }
+
+    DispatchRecorder(:visible, :diagnostic);
 
     entered(label is string) is void {
         if visible {
             Stdout().writeln("dispatch " + label);
+        };
+        if diagnostic {
+            Stderr().writeln("recorded " + label);
         };
     }
 }

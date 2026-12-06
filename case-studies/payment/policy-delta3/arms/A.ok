@@ -1,0 +1,100 @@
+module f0_scaffold;
+
+object Payment {
+    has status is Phase;
+    has authorized, captured, refunded, events is int;
+
+    Payment(status is Phase, authorized is int, captured is int, events is int) {
+        self.status = status;
+        self.authorized = authorized;
+        self.captured = captured;
+        refunded = 0;
+        self.events = events;
+    }
+
+    Payment(:status, :authorized, :captured, :refunded, :events);
+
+    cap Summary {
+        state is Phase {
+            status;
+        }
+
+        amount is int {
+            captured;
+        }
+
+        authorized is int {
+            authorized;
+        }
+
+        refunded is int {
+            refunded;
+        }
+
+        events is int {
+            events;
+        }
+    }
+
+    capture(amount is int, label is string, recorder is DispatchRecorder) is Payment {
+        recorder.entered(label);
+        confirm status == Phase.authorized || status == Phase.partially_captured
+            else throw CaptureError.invalid_state;
+        confirm amount > 0 else throw CaptureError.invalid_amount;
+        confirm amount <= authorized - captured else throw CaptureError.exceeds_remaining;
+        let new_total = captured + amount;
+        let next_phase = if new_total == authorized {
+            Phase.captured;
+        }
+        else {
+            Phase.partially_captured;
+        };
+        Payment(
+            status: next_phase,
+            authorized: authorized,
+            captured: new_total,
+            refunded: refunded,
+            events: events + 1
+        );
+    }
+
+    refund(
+        amount is int,
+        label is string,
+        recorder is DispatchRecorder,
+        policy is RefundPolicy
+    ) is Payment {
+        recorder.entered(label);
+        confirm status == Phase.captured || status == Phase.partially_refunded
+            else throw CaptureError.invalid_state;
+        confirm amount > 0 else throw CaptureError.invalid_amount;
+        confirm amount <= captured - refunded else throw CaptureError.exceeds_remaining;
+        confirm policy.allows(amount) else throw CaptureError.policy_denied;
+        let new_total = refunded + amount;
+        let next_phase = if new_total == captured {
+            Phase.refunded;
+        }
+        else {
+            Phase.partially_refunded;
+        };
+        Payment(
+            status: next_phase,
+            authorized: authorized,
+            captured: captured,
+            refunded: new_total,
+            events: events + 1
+        );
+    }
+
+    expire(label is string, recorder is DispatchRecorder) is Payment {
+        recorder.entered(label);
+        confirm status == Phase.authorized else throw CaptureError.invalid_state;
+        Payment(
+            status: Phase.expired,
+            authorized: authorized,
+            captured: captured,
+            refunded: refunded,
+            events: events + 1
+        );
+    }
+}

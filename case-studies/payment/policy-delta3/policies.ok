@@ -1,0 +1,36 @@
+module f0_scaffold;
+
+import "io/stdout" take Stderr;
+
+role RefundPolicy {
+    allows(amount is int) is bool;
+}
+
+object AllowEligible does RefundPolicy {
+    AllowEligible();
+
+    allows(amount is int) is bool {
+        true;
+    }
+}
+
+object PerRefundLimit does RefundPolicy {
+    has limit is int;
+
+    PerRefundLimit(:limit);
+
+    allows(amount is int) is bool {
+        amount <= limit;
+    }
+}
+
+object TracingRefundPolicy does RefundPolicy {
+    has delegate is RefundPolicy;
+
+    TracingRefundPolicy(:delegate);
+
+    allows(amount is int) is bool {
+        Stderr().writeln("policy " + amount.string());
+        delegate.allows(amount);
+    }
+}

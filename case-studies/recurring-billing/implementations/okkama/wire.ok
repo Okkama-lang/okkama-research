@@ -1,0 +1,251 @@
+module recurring_billing;
+
+import "json" take Json, JsonField;
+
+object Wire {
+    Wire();
+
+    cycle(start is int, end is int) is Json {
+        Json(JsonField("start_day", start), JsonField("end_day", end));
+    }
+
+    id(id is string, start is int) is Json {
+        Json(JsonField("subscription_id", id), JsonField("cycle_start_day", start));
+    }
+
+    sub(value is Subscription) is Json {
+        let v = value::Observation;
+        let rate = v::rate::Observation;
+        Json(
+            JsonField("subscription_id", v::id),
+            JsonField("state", v::state),
+            JsonField("plan", rate::plan),
+            JsonField("cancel_pending", v::pending),
+            JsonField("trial_end_day", if v::state == "trial" {
+                Json(v::end_day);
+            }
+            else {
+                Json();
+            }),
+            JsonField("cycle", if v::state == "active" {
+                self.cycle(v::start_day, v::end_day);
+            }
+            else {
+                Json();
+            }),
+            JsonField("service_end_day_exclusive", if v::state == "ended" {
+                Json(v::end_day);
+            }
+            else {
+                Json();
+            }),
+            JsonField("end_reason", if v::state == "ended" {
+                Json(v::reason);
+            }
+            else {
+                Json();
+            })
+        );
+    }
+
+    attempt(value is Invoice) is Json {
+        let v = value::Observation;
+        Json(
+            JsonField("ordinal", 1),
+            JsonField("day", v::attempted_at),
+            JsonField("decision", v::decision),
+            JsonField("next_due_day", Json())
+        );
+    }
+
+    bill(value is Invoice) is Json {
+        let v = value::Observation;
+        let rate = v::rate::Observation;
+        let line = Json(
+            JsonField("start_day", v::start_day),
+            JsonField("end_day", v::issued_day),
+            JsonField("plan", rate::plan),
+            JsonField("version", rate::version),
+            JsonField("unit_price", rate::price),
+            JsonField("numerator", rate::price * 30)
+        );
+        let history is @Json = if v::attempted_at < 0 {
+            [];
+        }
+        else {
+            [self.attempt(value)];
+        };
+        Json(
+            JsonField("invoice_id", self.id(v::id, v::start_day)),
+            JsonField("issued_day", v::issued_day),
+            JsonField("cycle", self.cycle(v::start_day, v::issued_day)),
+            JsonField("pricing_policy", "invoice_half_up_30_v1"),
+            JsonField("lines", Json(items: [line])),
+            JsonField("amount", rate::price),
+            JsonField("state", v::state),
+            JsonField("next_due_day", if v::state == "collectible" {
+                Json(v::issued_day);
+            }
+            else {
+                Json();
+            }),
+            JsonField("attempts", Json(items: history))
+        );
+    }
+
+    hidden trial_started(s is Subscription) is Json {
+        let v = s::Observation;
+        Json(
+            JsonField("kind", "trial_started"),
+            JsonField("day", v::start_day),
+            JsonField("subscription_id", v::id),
+            JsonField("plan", v::rate::Observation::plan),
+            JsonField("trial_end_day", v::end_day)
+        );
+    }
+
+    hidden cycle_opened(s is Subscription) is Json {
+        let v = s::Observation;
+        let rate = v::rate::Observation;
+        Json(
+            JsonField("kind", "cycle_opened"),
+            JsonField("day", v::start_day),
+            JsonField("subscription_id", v::id),
+            JsonField("plan", rate::plan),
+            JsonField("version", rate::version),
+            JsonField("unit_price", rate::price),
+            JsonField("cycle", self.cycle(v::start_day, v::end_day))
+        );
+    }
+
+    event(e is Event) is Json {
+        match e {
+            case Event.trial_started(s) {
+                self.trial_started(s);
+            }
+            case Event.cycle_opened(s) {
+                self.cycle_opened(s);
+            }
+            case Event.cancellation_scheduled(s, at) {
+                let v = s::Observation;
+                Json(
+                    JsonField("kind", "cancellation_scheduled"),
+                    JsonField("day", at),
+                    JsonField("subscription_id", v::id),
+                    JsonField("effective_day", v::end_day)
+                );
+            }
+            case Event.cancellation_cleared(s, at) {
+                Json(
+                    JsonField("kind", "cancellation_cleared"),
+                    JsonField("day", at),
+                    JsonField("subscription_id", s::Observation::id)
+                );
+            }
+            case Event.plan_switched(s, prior_plan) {
+                let v = s::Observation;
+                let rate = v::rate::Observation;
+                Json(
+                    JsonField("kind", "plan_switched"),
+                    JsonField("day", v::last_switch),
+                    JsonField("subscription_id", v::id),
+                    JsonField("prior_plan", prior_plan),
+                    JsonField("plan", rate::plan),
+                    JsonField("version", rate::version),
+                    JsonField("unit_price", rate::price)
+                );
+            }
+            case Event.invoice_issued(i) {
+                let v = i::Observation;
+                Json(
+                    JsonField("kind", "invoice_issued"),
+                    JsonField("day", v::issued_day),
+                    JsonField("invoice_id", self.id(v::id, v::start_day)),
+                    JsonField("amount", v::rate::Observation::price)
+                );
+            }
+            case Event.service_ended(s) {
+                let v = s::Observation;
+                Json(
+                    JsonField("kind", "service_ended"),
+                    JsonField("day", v::end_day),
+                    JsonField("subscription_id", v::id),
+                    JsonField("reason", v::reason)
+                );
+            }
+            case Event.collection_attempted(i) {
+                let v = i::Observation;
+                Json(
+                    JsonField("kind", "collection_attempted"),
+                    JsonField("day", v::attempted_at),
+                    JsonField("invoice_id", self.id(v::id, v::start_day)),
+                    JsonField("attempt", self.attempt(i)),
+                    JsonField("state", v::state)
+                );
+            }
+        };
+    }
+
+    write(op is string, cmd is Json) is Write {
+        match op {
+            case "advance" {
+                Write.advance(cmd.int("day"));
+            }
+            case "start" {
+                Write.start(cmd.text("subscription_id"), cmd.text("plan"), cmd.boolean("trial"));
+            }
+            case "cancel" {
+                Write.cancel(cmd.text("subscription_id"));
+            }
+            case "reactivate" {
+                Write.reactivate(cmd.text("subscription_id"));
+            }
+            case "switch" {
+                Write.switch_plan(cmd.text("subscription_id"), cmd.text("plan"));
+            }
+            case "attempt" {
+                let id = cmd.get("invoice_id");
+                Write.attempt(
+                    id.text("subscription_id"),
+                    id.int("cycle_start_day"),
+                    cmd.text("decision")
+                );
+            }
+            else {
+                panic "unexpected validated write";
+            }
+        };
+    }
+
+    response(step is string, op is string, out is Outcome, facts is @Event) is Json {
+        let serialized is @Json = facts.map() -> fact {
+            self.event(fact);
+        };
+        let payload = match out {
+            case Outcome.refused(code) {
+                JsonField("error", code);
+            }
+            case Outcome.day(day) {
+                JsonField("result", Json(JsonField("day", day)));
+            }
+            case Outcome.sub(value) {
+                JsonField("result", self.sub(value));
+            }
+            case Outcome.invoice(value) {
+                JsonField("result", self.bill(value));
+            }
+            case Outcome.invoices(values) {
+                let invoices is @Json = values.map() -> invoice {
+                    self.bill(invoice);
+                };
+                JsonField("result", Json(items: invoices));
+            }
+        };
+        Json(
+            JsonField("step", step),
+            JsonField("op", op),
+            payload,
+            JsonField("events", Json(items: serialized))
+        );
+    }
+}
