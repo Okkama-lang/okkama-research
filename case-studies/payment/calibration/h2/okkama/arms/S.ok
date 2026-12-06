@@ -1,0 +1,32 @@
+module h2_capture;
+
+object Payment {
+    has status is Phase;
+    has authorized, captured, events is int;
+
+    Payment(:status, :authorized, :captured, :events);
+
+    cap Summary {
+        state is Phase {
+            status;
+        }
+
+        amount is int {
+            captured;
+        }
+
+        events is int {
+            events;
+        }
+    }
+
+    capture(amount is int) is ^Payment {
+        confirm status == Phase.authorized else throw CaptureError.invalid_state;
+        confirm amount > 0 else throw CaptureError.invalid_amount;
+        confirm amount <= authorized else throw CaptureError.exceeds_remaining;
+        confirm amount == authorized else throw CaptureError.partial_not_supported;
+        ^status = Phase.captured;
+        ^captured = amount;
+        ^events = events + 1;
+    }
+}

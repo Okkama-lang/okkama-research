@@ -1,0 +1,39 @@
+module h2_capture;
+
+import "io/stdout" take Stdout;
+
+enum Phase = (authorized, captured);
+
+enum CaptureError is Error = (
+    invalid_state,
+    invalid_amount,
+    exceeds_remaining,
+    partial_not_supported
+);
+
+object Observer {
+    Observer();
+
+    current(payment is Payment) is void {
+        Stdout().writeln("current " + self.observation(payment));
+    }
+
+    audit(payment is Payment) is void {
+        Stdout().writeln("audit " + self.observation(payment));
+    }
+
+    refused() is void {
+        Stdout().writeln("rejected invalid_state");
+    }
+
+    hidden observation(payment is Payment) is string {
+        let view = payment::Summary;
+        let phase = if view::state == Phase.captured {
+            "captured";
+        }
+        else {
+            "authorized";
+        };
+        phase + " events=" + view::events.string();
+    }
+}

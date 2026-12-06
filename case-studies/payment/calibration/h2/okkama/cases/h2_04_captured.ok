@@ -1,0 +1,16 @@
+module h2_capture;
+
+main() is int {
+    let observer = Observer();
+    let before = Payment(status: Phase.authorized, authorized: 100, captured: 0, events: 1);
+    let current = before.capture(100);
+    try {
+        let after = current.capture(100);
+        observer.current(after);
+    }
+    catch CaptureError.invalid_state {
+        observer.refused();
+        observer.current(current);
+    };
+    0;
+}

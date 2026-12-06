@@ -1,0 +1,13 @@
+module h2_capture;
+
+import "cell" take Cell;
+
+main() is int {
+    let observer = Observer();
+    let before = Payment(status: Phase.authorized, authorized: 100, captured: 0, events: 1);
+    let current = Cell(before);
+    current.replace(before.capture(100));
+    current.value();
+    observer.current(current.value());
+    0;
+}

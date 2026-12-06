@@ -1,0 +1,18 @@
+module h2_capture;
+
+import "io/stdout" take Stdout;
+
+main() is int {
+    let observer = Observer();
+    let before = Payment(status: Phase.authorized, authorized: 100, captured: 0, events: 1);
+    try {
+        let after = before.capture(101);
+        observer.current(after);
+        observer.audit(before);
+    }
+    catch CaptureError.exceeds_remaining {
+        Stdout().writeln("rejected exceeds_remaining");
+        observer.current(before);
+    };
+    0;
+}

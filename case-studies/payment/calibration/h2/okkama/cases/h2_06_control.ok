@@ -1,0 +1,11 @@
+module h2_capture;
+
+main() is int {
+    let observer = Observer();
+    let before = Payment(status: Phase.authorized, authorized: 100, captured: 0, events: 1);
+    let after = before.capture(100);
+    observer.current(after);
+    observer.audit(before);
+    observer.audit(after);
+    0;
+}

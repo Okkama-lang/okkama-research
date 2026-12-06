@@ -1,0 +1,1 @@
+cases/h2_03_explicit_ignore.ok:6:9: semantic error: Successor action result must be used; binding "_" can leave scope without consumption

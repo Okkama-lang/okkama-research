@@ -1,0 +1,15 @@
+warning: unused `Result` that must be used
+ --> cases/h2_02_bare.rs:8:5
+  |
+8 |     current.borrow().capture(100);
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: this `Result` may be an `Err` variant, which should be handled
+  = note: `#[warn(unused_must_use)]` on by default
+help: use `let _ = ...` to ignore the resulting value
+  |
+8 |     let _ = current.borrow().capture(100);
+  |     +++++++
+
+warning: 1 warning emitted
+
