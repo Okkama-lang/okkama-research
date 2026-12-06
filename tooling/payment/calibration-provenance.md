@@ -14,8 +14,8 @@ a blocker, not permission to silently use the latest version.
 | --- | --- | --- |
 | Okkama | Official v0.7.4; Sparrow interpreter and JIT as separate cells | Exact release commit, installer/archive and executable SHA-256, runtime mode and flags |
 | Java | ECJ 3.39.0 targeting 21, OpenJDK 21.0.13.1 (Debian), no preview | Exact compiler and Java runtime vendor/build, JDK archive hash and locked JSON dependencies |
-| Rust | Stable toolchain, Rust 2024 edition | Exact rustc/cargo versions, target, toolchain archive hash, Cargo.lock and build profile |
-| Scala | Scala 3 LTS; same JDK line as Java | Exact compiler/runner versions, JDK build, complete resolved dependency hashes and JVM flags |
+| Rust | Rust 1.89.0, Rust 2024 edition | Exact rustc/cargo versions, target, toolchain archive hash, Cargo.lock and build profile |
+| Scala | Scala 3.3.7 LTS / Scala CLI 1.10.1; same JDK line as Java | Exact compiler/runner versions, JDK build, complete resolved dependency hashes and JVM flags |
 | Go | Official Go 1.25.0; standard library for transport | Exact go version, compiler archive hash, GOOS/GOARCH/CGO_ENABLED; GOTOOLCHAIN=local |
 | Oracle | CPython 3.12.16 on initial Debian 13 x86-64 calibration | Exact executable/host image and reference/comparator source digests |
 

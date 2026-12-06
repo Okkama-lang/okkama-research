@@ -1,0 +1,93 @@
+module payment_pilot;
+
+import "json" take Json, JsonField;
+
+object Wire {
+    Wire();
+
+    state_name(state is PaymentState) is string {
+        match state {
+            case PaymentState.authorized {
+                "authorized";
+            }
+            case PaymentState.declined {
+                "declined";
+            }
+            case PaymentState.captured {
+                "captured";
+            }
+            case PaymentState.expired {
+                "expired";
+            }
+        };
+    }
+
+    error_name(reason is DeclinedCommand) is string {
+        match reason {
+            case DeclinedCommand.already_exists {
+                "already_exists";
+            }
+            case DeclinedCommand.unknown_payment {
+                "unknown_payment";
+            }
+            case DeclinedCommand.invalid_state {
+                "invalid_state";
+            }
+            case DeclinedCommand.invalid_amount {
+                "invalid_amount";
+            }
+            case DeclinedCommand.exceeds_remaining {
+                "exceeds_remaining";
+            }
+            case DeclinedCommand.partial_not_supported {
+                "partial_not_supported";
+            }
+            case DeclinedCommand.key_conflict {
+                "key_conflict";
+            }
+        };
+    }
+
+    summary_json(summary is Payment::Summary) is Json {
+        Json(
+            JsonField("payment", summary::payment),
+            JsonField("state", self.state_name(summary::state)),
+            JsonField("authorized", summary::authorized),
+            JsonField("captured", summary::captured),
+            JsonField("refunded", summary::refunded)
+        );
+    }
+
+    movement_json(event is Movement) is Json {
+        let observation = event::Observation;
+        Json(
+            JsonField("key", observation::key),
+            JsonField("kind", self.state_name(observation::state)),
+            JsonField("at", observation::at),
+            JsonField("amount", observation::amount)
+        );
+    }
+
+    write_json(step is string, payment is string, outcome is WriteOutcome) is Json {
+        match outcome {
+            case WriteOutcome.refused(reason) {
+                Json(JsonField("step", step), JsonField("error", self.error_name(reason)));
+            }
+            case WriteOutcome.posted(state, amount) {
+                if state == PaymentState.captured {
+                    return Json(
+                        JsonField("step", step),
+                        JsonField("payment", payment),
+                        JsonField("result", self.state_name(state)),
+                        JsonField("amount", amount)
+                    );
+                }
+                Json(
+                    JsonField("step", step),
+                    JsonField("payment", payment),
+                    JsonField("result", self.state_name(state))
+                );
+            }
+        };
+    }
+}
