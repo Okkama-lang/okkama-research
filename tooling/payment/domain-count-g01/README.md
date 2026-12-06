@@ -1,4 +1,12 @@
-# Public G01 calibration: physical source size
+# Public G01 calibration: source size
+
+## Formatting correction: Okkama vs Java
+
+The physical-line table below is a source inventory, not a cross-language verbosity result. The same domain regions contain **1,325 Okkama and 1,284 Java lexical tokens** (+3.2%) when comments and whitespace are ignored. Excluding structural separators `{}[](),;.` yields **793 and 705** (+12.5%). If all mixed regions are instead included in domain, the counts are **1,483 and 1,284** (+15.5%), or **888 and 705** (+26.0%) without separators. The alternatives expose the classification sensitivity; they do not measure readability, cognitive effort, maintenance cost or all languages.
+
+Reproduce with `python3 token_count.py /path/to/upstream | cmp token-counts.json -`. The limited lexer validates coverage against the pinned line map; it is not a general parser. A test verifies that wrapping a compact Java guard without changing its tokens leaves the count unchanged.
+
+## Physical source inventory
 
 | Implementation | Application source | Domain regions | Boundary/glue | Mixed | Other |
 |---|---:|---:|---:|---:|---:|

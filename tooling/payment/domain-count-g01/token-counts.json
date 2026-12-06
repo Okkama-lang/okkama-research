@@ -1,0 +1,123 @@
+{
+  "commit": "474d2a58cd348802c68ea9aae6c585bd83d43aed",
+  "languages": {
+    "Java": {
+      "files": {
+        "implementations/java/Main.java": {
+          "boundary": {
+            "literal": 24,
+            "op": 18,
+            "sep": 244,
+            "word": 218
+          },
+          "domain": {},
+          "mixed": {},
+          "other": {}
+        },
+        "implementations/java/PaymentLedger.java": {
+          "boundary": {
+            "sep": 18,
+            "word": 24
+          },
+          "domain": {
+            "op": 68,
+            "sep": 579,
+            "word": 637
+          },
+          "mixed": {},
+          "other": {}
+        }
+      },
+      "totals": {
+        "boundary": {
+          "literal": 24,
+          "op": 18,
+          "sep": 262,
+          "word": 242
+        },
+        "domain": {
+          "op": 68,
+          "sep": 579,
+          "word": 637
+        },
+        "mixed": {},
+        "other": {}
+      }
+    },
+    "Okkama": {
+      "files": {
+        "implementations/okkama/ledger.ok": {
+          "boundary": {
+            "sep": 1,
+            "word": 2
+          },
+          "domain": {
+            "literal": 1,
+            "op": 118,
+            "sep": 532,
+            "word": 674
+          },
+          "mixed": {
+            "literal": 1,
+            "op": 3,
+            "sep": 1,
+            "word": 4
+          },
+          "other": {}
+        },
+        "implementations/okkama/main.ok": {
+          "boundary": {
+            "literal": 19,
+            "op": 12,
+            "sep": 172,
+            "word": 123
+          },
+          "domain": {},
+          "mixed": {
+            "literal": 10,
+            "op": 14,
+            "sep": 55,
+            "word": 53
+          },
+          "other": {}
+        },
+        "implementations/okkama/wire.ok": {
+          "boundary": {
+            "literal": 30,
+            "op": 12,
+            "sep": 188,
+            "word": 154
+          },
+          "domain": {},
+          "mixed": {
+            "op": 1,
+            "sep": 7,
+            "word": 9
+          },
+          "other": {}
+        }
+      },
+      "totals": {
+        "boundary": {
+          "literal": 49,
+          "op": 24,
+          "sep": 361,
+          "word": 279
+        },
+        "domain": {
+          "literal": 1,
+          "op": 118,
+          "sep": 532,
+          "word": 674
+        },
+        "mixed": {
+          "literal": 11,
+          "op": 18,
+          "sep": 63,
+          "word": 66
+        },
+        "other": {}
+      }
+    }
+  }
+}
