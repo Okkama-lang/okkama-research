@@ -1,0 +1,14 @@
+{"step": "s01", "op": "advance", "day": 35, "client_id": "c", "key": "at35"}
+{"step": "s02", "op": "start", "subscription_id": "s", "plan": "basic", "trial": false, "client_id": "c", "key": "start"}
+{"step": "s03", "op": "advance", "day": 42, "client_id": "c", "key": "at42"}
+{"step": "s04", "op": "switch", "subscription_id": "s", "plan": "future", "client_id": "c", "key": "early"}
+{"step": "s05", "op": "advance", "day": 43, "client_id": "c", "key": "at43"}
+{"step": "s06", "op": "switch", "subscription_id": "s", "plan": "future", "client_id": "c", "key": "early"}
+{"step": "s07", "op": "switch", "subscription_id": "s", "plan": "missing", "client_id": "c", "key": "missing"}
+{"step": "s08", "op": "switch", "subscription_id": "s", "plan": "future", "client_id": "c", "key": "on_eff"}
+{"step": "s09", "op": "advance", "day": 45, "client_id": "c", "key": "at45"}
+{"step": "s10", "op": "switch", "subscription_id": "s", "plan": "future", "client_id": "c", "key": "price_only"}
+{"step": "s11", "op": "advance", "day": 67, "client_id": "c", "key": "jump67"}
+{"step": "s12", "op": "read_invoice", "invoice_id": {"subscription_id": "s", "cycle_start_day": 35}}
+{"step": "s13", "op": "advance", "day": 95, "client_id": "c", "key": "close95"}
+{"step": "s14", "op": "list_invoices", "subscription_id": "s"}

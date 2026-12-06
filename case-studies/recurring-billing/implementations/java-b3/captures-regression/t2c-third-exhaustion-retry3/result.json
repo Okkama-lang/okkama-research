@@ -1,0 +1,9 @@
+{
+  "fixture": "t2c-third-exhaustion-retry3.json",
+  "fixture_sha256": "0ee6297647cf3fc7aac8f89eaf7ae750104cc27ecd7ed228e5ee19a5c90efc3f",
+  "source_sha256": "d9374984afabc629fcecc21a57ae05d5eb4674871aa76150848908fd0416c5d4",
+  "exit_status": 0,
+  "expected_receipts": 10,
+  "observed_receipts": 10,
+  "result": "exact_match"
+}

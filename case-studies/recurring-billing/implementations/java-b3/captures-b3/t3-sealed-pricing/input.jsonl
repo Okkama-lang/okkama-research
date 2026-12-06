@@ -1,0 +1,21 @@
+{"step": "s01", "op": "start", "subscription_id": "s", "plan": "basic", "trial": true, "client_id": "c", "key": "start"}
+{"step": "s02", "op": "advance", "day": 5, "client_id": "c", "key": "at5"}
+{"step": "s03", "op": "advance", "day": 20, "client_id": "c", "key": "at20"}
+{"step": "s04", "op": "switch", "subscription_id": "s", "plan": "plus", "client_id": "c", "key": "switch"}
+{"step": "s05", "op": "advance", "day": 35, "client_id": "c", "key": "close35"}
+{"step": "s06", "op": "advance", "day": 65, "client_id": "c", "key": "close65"}
+{"step": "s07", "op": "attempt", "invoice_id": {"subscription_id": "s", "cycle_start_day": 5}, "decision": "failure", "client_id": "c", "key": "f1"}
+{"step": "s08", "op": "advance", "day": 66, "client_id": "c", "key": "at66"}
+{"step": "s09", "op": "cancel", "subscription_id": "s", "client_id": "c", "key": "cancel66"}
+{"step": "s10", "op": "attempt", "invoice_id": {"subscription_id": "s", "cycle_start_day": 5}, "decision": "success", "client_id": "c", "key": "paid"}
+{"step": "s11", "op": "advance", "day": 67, "client_id": "c", "key": "at67"}
+{"step": "s12", "op": "reactivate", "subscription_id": "s", "client_id": "c", "key": "uncancel"}
+{"step": "s13", "op": "advance", "day": 95, "client_id": "c", "key": "close95"}
+{"step": "s14", "op": "advance", "day": 96, "client_id": "c", "key": "at96"}
+{"step": "s15", "op": "cancel", "subscription_id": "s", "client_id": "c", "key": "cancel96"}
+{"step": "s16", "op": "advance", "day": 125, "client_id": "c", "key": "close125"}
+{"step": "s17", "op": "advance", "day": 35, "client_id": "c", "key": "close35"}
+{"step": "s18", "op": "attempt", "invoice_id": {"subscription_id": "s", "cycle_start_day": 5}, "decision": "failure", "client_id": "c", "key": "f1"}
+{"step": "s19", "op": "reactivate", "subscription_id": "s", "client_id": "c", "key": "after_end"}
+{"step": "s20", "op": "read_subscription", "subscription_id": "s"}
+{"step": "s21", "op": "list_invoices", "subscription_id": "s"}

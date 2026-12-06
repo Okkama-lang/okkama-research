@@ -1,0 +1,1 @@
+{"catalog":[{"plan":"future","versions":[{"effective_day":43,"unit_price":3000,"version":"f1"}]},{"plan":"plus","versions":[{"effective_day":0,"unit_price":2002,"version":"p1"},{"effective_day":40,"unit_price":2401,"version":"p2"},{"effective_day":42,"unit_price":2803,"version":"p3"}]}],"retry_policy":"retry3","revision":"b3"}

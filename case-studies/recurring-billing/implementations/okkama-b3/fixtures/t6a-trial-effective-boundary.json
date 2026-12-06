@@ -1,0 +1,294 @@
+{
+  "config": {
+    "revision": "b3",
+    "retry_policy": "retry3",
+    "catalog": [
+      {
+        "plan": "future",
+        "versions": [
+          {
+            "version": "f1",
+            "effective_day": 43,
+            "unit_price": 3000
+          }
+        ]
+      },
+      {
+        "plan": "plus",
+        "versions": [
+          {
+            "version": "p1",
+            "effective_day": 0,
+            "unit_price": 2002
+          },
+          {
+            "version": "p2",
+            "effective_day": 40,
+            "unit_price": 2401
+          },
+          {
+            "version": "p3",
+            "effective_day": 42,
+            "unit_price": 2803
+          }
+        ]
+      }
+    ]
+  },
+  "steps": [
+    {
+      "in": {
+        "step": "s01",
+        "op": "advance",
+        "day": 36,
+        "client_id": "c",
+        "key": "at36"
+      },
+      "out": {
+        "step": "s01",
+        "op": "advance",
+        "events": [],
+        "result": {
+          "day": 36
+        }
+      }
+    },
+    {
+      "in": {
+        "step": "s02",
+        "op": "start",
+        "subscription_id": "f",
+        "plan": "future",
+        "trial": true,
+        "client_id": "c",
+        "key": "early_f"
+      },
+      "out": {
+        "step": "s02",
+        "op": "start",
+        "events": [],
+        "error": "plan_not_yet_available"
+      }
+    },
+    {
+      "in": {
+        "step": "s03",
+        "op": "start",
+        "subscription_id": "u",
+        "plan": "missing",
+        "trial": false,
+        "client_id": "c",
+        "key": "unknown"
+      },
+      "out": {
+        "step": "s03",
+        "op": "start",
+        "events": [],
+        "error": "unknown_plan"
+      }
+    },
+    {
+      "in": {
+        "step": "s04",
+        "op": "start",
+        "subscription_id": "s",
+        "plan": "plus",
+        "trial": true,
+        "client_id": "c",
+        "key": "s"
+      },
+      "out": {
+        "step": "s04",
+        "op": "start",
+        "events": [
+          {
+            "kind": "trial_started",
+            "day": 36,
+            "subscription_id": "s",
+            "plan": "plus",
+            "trial_end_day": 41
+          }
+        ],
+        "result": {
+          "subscription_id": "s",
+          "state": "trial",
+          "plan": "plus",
+          "cancel_pending": false,
+          "trial_end_day": 41,
+          "cycle": null,
+          "service_end_day_exclusive": null,
+          "end_reason": null
+        }
+      }
+    },
+    {
+      "in": {
+        "step": "s05",
+        "op": "advance",
+        "day": 44,
+        "client_id": "c",
+        "key": "jump44"
+      },
+      "out": {
+        "step": "s05",
+        "op": "advance",
+        "events": [
+          {
+            "kind": "cycle_opened",
+            "day": 41,
+            "subscription_id": "s",
+            "plan": "plus",
+            "version": "p2",
+            "unit_price": 2401,
+            "cycle": {
+              "start_day": 41,
+              "end_day": 71
+            }
+          }
+        ],
+        "result": {
+          "day": 44
+        }
+      }
+    },
+    {
+      "in": {
+        "step": "s06",
+        "op": "start",
+        "subscription_id": "f",
+        "plan": "future",
+        "trial": true,
+        "client_id": "c",
+        "key": "early_f"
+      },
+      "out": {
+        "step": "s06",
+        "op": "start",
+        "events": [],
+        "error": "plan_not_yet_available"
+      }
+    },
+    {
+      "in": {
+        "step": "s07",
+        "op": "start",
+        "subscription_id": "f",
+        "plan": "future",
+        "trial": false,
+        "client_id": "c",
+        "key": "now_f"
+      },
+      "out": {
+        "step": "s07",
+        "op": "start",
+        "events": [
+          {
+            "kind": "cycle_opened",
+            "day": 44,
+            "subscription_id": "f",
+            "plan": "future",
+            "version": "f1",
+            "unit_price": 3000,
+            "cycle": {
+              "start_day": 44,
+              "end_day": 74
+            }
+          }
+        ],
+        "result": {
+          "subscription_id": "f",
+          "state": "active",
+          "plan": "future",
+          "cancel_pending": false,
+          "trial_end_day": null,
+          "cycle": {
+            "start_day": 44,
+            "end_day": 74
+          },
+          "service_end_day_exclusive": null,
+          "end_reason": null
+        }
+      }
+    },
+    {
+      "in": {
+        "step": "s08",
+        "op": "advance",
+        "day": 71,
+        "client_id": "c",
+        "key": "close"
+      },
+      "out": {
+        "step": "s08",
+        "op": "advance",
+        "events": [
+          {
+            "kind": "invoice_issued",
+            "day": 71,
+            "invoice_id": {
+              "subscription_id": "s",
+              "cycle_start_day": 41
+            },
+            "amount": 2401
+          },
+          {
+            "kind": "cycle_opened",
+            "day": 71,
+            "subscription_id": "s",
+            "plan": "plus",
+            "version": "p3",
+            "unit_price": 2803,
+            "cycle": {
+              "start_day": 71,
+              "end_day": 101
+            }
+          }
+        ],
+        "result": {
+          "day": 71
+        }
+      }
+    },
+    {
+      "in": {
+        "step": "s09",
+        "op": "read_invoice",
+        "invoice_id": {
+          "subscription_id": "s",
+          "cycle_start_day": 41
+        }
+      },
+      "out": {
+        "step": "s09",
+        "op": "read_invoice",
+        "events": [],
+        "result": {
+          "invoice_id": {
+            "subscription_id": "s",
+            "cycle_start_day": 41
+          },
+          "issued_day": 71,
+          "cycle": {
+            "start_day": 41,
+            "end_day": 71
+          },
+          "pricing_policy": "invoice_half_up_30_v1",
+          "lines": [
+            {
+              "start_day": 41,
+              "end_day": 71,
+              "plan": "plus",
+              "version": "p2",
+              "unit_price": 2401,
+              "numerator": 72030
+            }
+          ],
+          "amount": 2401,
+          "state": "collectible",
+          "next_due_day": 71,
+          "attempts": []
+        }
+      }
+    }
+  ]
+}

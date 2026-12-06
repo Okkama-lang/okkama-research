@@ -1,0 +1,9 @@
+{
+  "fixture": "t1c-b0-interior-guard.json",
+  "fixture_sha256": "c07c8b1390127acfea82cb187ef0f443ee05e3022429d7c450299fd979621290",
+  "source_sha256": "d9374984afabc629fcecc21a57ae05d5eb4674871aa76150848908fd0416c5d4",
+  "exit_status": 0,
+  "expected_receipts": 5,
+  "observed_receipts": 5,
+  "result": "exact_match"
+}

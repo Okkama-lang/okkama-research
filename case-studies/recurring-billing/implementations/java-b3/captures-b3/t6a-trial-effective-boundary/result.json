@@ -1,0 +1,9 @@
+{
+  "fixture": "t6a-trial-effective-boundary.json",
+  "fixture_sha256": "d3652314be44d9863202b114836c5f79baeb4a89b9bf50bd6d12e122fd68da4b",
+  "source_sha256": "d9374984afabc629fcecc21a57ae05d5eb4674871aa76150848908fd0416c5d4",
+  "exit_status": 0,
+  "expected_receipts": 9,
+  "observed_receipts": 9,
+  "result": "exact_match"
+}

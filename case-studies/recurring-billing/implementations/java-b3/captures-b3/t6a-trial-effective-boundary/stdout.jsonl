@@ -1,0 +1,9 @@
+{"events":[],"op":"advance","result":{"day":36},"step":"s01"}
+{"error":"plan_not_yet_available","events":[],"op":"start","step":"s02"}
+{"error":"unknown_plan","events":[],"op":"start","step":"s03"}
+{"events":[{"day":36,"kind":"trial_started","plan":"plus","subscription_id":"s","trial_end_day":41}],"op":"start","result":{"subscription_id":"s","state":"trial","plan":"plus","cancel_pending":false,"trial_end_day":41,"cycle":null,"service_end_day_exclusive":null,"end_reason":null},"step":"s04"}
+{"events":[{"cycle":{"start_day":41,"end_day":71},"day":41,"kind":"cycle_opened","plan":"plus","subscription_id":"s","unit_price":2401,"version":"p2"}],"op":"advance","result":{"day":44},"step":"s05"}
+{"error":"plan_not_yet_available","events":[],"op":"start","step":"s06"}
+{"events":[{"cycle":{"start_day":44,"end_day":74},"day":44,"kind":"cycle_opened","plan":"future","subscription_id":"f","unit_price":3000,"version":"f1"}],"op":"start","result":{"subscription_id":"f","state":"active","plan":"future","cancel_pending":false,"trial_end_day":null,"cycle":{"start_day":44,"end_day":74},"service_end_day_exclusive":null,"end_reason":null},"step":"s07"}
+{"events":[{"amount":2401,"day":71,"invoice_id":{"subscription_id":"s","cycle_start_day":41},"kind":"invoice_issued"},{"cycle":{"start_day":71,"end_day":101},"day":71,"kind":"cycle_opened","plan":"plus","subscription_id":"s","unit_price":2803,"version":"p3"}],"op":"advance","result":{"day":71},"step":"s08"}
+{"events":[],"op":"read_invoice","result":{"invoice_id":{"subscription_id":"s","cycle_start_day":41},"issued_day":71,"cycle":{"start_day":41,"end_day":71},"pricing_policy":"invoice_half_up_30_v1","lines":[{"start_day":41,"end_day":71,"plan":"plus","version":"p2","unit_price":2401,"numerator":72030}],"amount":2401,"state":"collectible","next_due_day":71,"attempts":[]},"step":"s09"}

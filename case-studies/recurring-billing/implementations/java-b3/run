@@ -1,0 +1,12 @@
+#!/bin/sh
+set -eu
+[ "$#" -eq 1 ] || { echo 'usage: run CONFIG.json < commands.jsonl' >&2; exit 2; }
+src=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+java_bin=${JAVA_BIN:-java}
+jdk=$("$java_bin" -version 2>&1)
+case "$jdk" in
+  *'21.0.13.1+2-1-deb13u1-Debian'*) ;;
+  *) echo 'locked baseline requires Debian OpenJDK 21.0.13.1+2-1-deb13u1-Debian' >&2; exit 2 ;;
+esac
+(cd "$src" && sha256sum --quiet -c dependencies.sha256)
+exec "$java_bin" -cp "$src/lib/*" "$src/Billing.java" "$1"

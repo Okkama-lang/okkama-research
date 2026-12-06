@@ -1,0 +1,453 @@
+{
+  "config": {
+    "revision": "b3",
+    "retry_policy": "retry3",
+    "catalog": [
+      {
+        "plan": "basic",
+        "versions": [
+          {
+            "version": "b1",
+            "effective_day": 0,
+            "unit_price": 1001
+          }
+        ]
+      },
+      {
+        "plan": "future",
+        "versions": [
+          {
+            "version": "f1",
+            "effective_day": 43,
+            "unit_price": 3000
+          },
+          {
+            "version": "f2",
+            "effective_day": 45,
+            "unit_price": 4000
+          },
+          {
+            "version": "f3",
+            "effective_day": 66,
+            "unit_price": 5000
+          }
+        ]
+      }
+    ]
+  },
+  "steps": [
+    {
+      "in": {
+        "step": "s01",
+        "op": "advance",
+        "day": 35,
+        "client_id": "c",
+        "key": "at35"
+      },
+      "out": {
+        "step": "s01",
+        "op": "advance",
+        "events": [],
+        "result": {
+          "day": 35
+        }
+      }
+    },
+    {
+      "in": {
+        "step": "s02",
+        "op": "start",
+        "subscription_id": "s",
+        "plan": "basic",
+        "trial": false,
+        "client_id": "c",
+        "key": "start"
+      },
+      "out": {
+        "step": "s02",
+        "op": "start",
+        "events": [
+          {
+            "kind": "cycle_opened",
+            "day": 35,
+            "subscription_id": "s",
+            "plan": "basic",
+            "version": "b1",
+            "unit_price": 1001,
+            "cycle": {
+              "start_day": 35,
+              "end_day": 65
+            }
+          }
+        ],
+        "result": {
+          "subscription_id": "s",
+          "state": "active",
+          "plan": "basic",
+          "cancel_pending": false,
+          "trial_end_day": null,
+          "cycle": {
+            "start_day": 35,
+            "end_day": 65
+          },
+          "service_end_day_exclusive": null,
+          "end_reason": null
+        }
+      }
+    },
+    {
+      "in": {
+        "step": "s03",
+        "op": "advance",
+        "day": 42,
+        "client_id": "c",
+        "key": "at42"
+      },
+      "out": {
+        "step": "s03",
+        "op": "advance",
+        "events": [],
+        "result": {
+          "day": 42
+        }
+      }
+    },
+    {
+      "in": {
+        "step": "s04",
+        "op": "switch",
+        "subscription_id": "s",
+        "plan": "future",
+        "client_id": "c",
+        "key": "early"
+      },
+      "out": {
+        "step": "s04",
+        "op": "switch",
+        "events": [],
+        "error": "plan_not_yet_available"
+      }
+    },
+    {
+      "in": {
+        "step": "s05",
+        "op": "advance",
+        "day": 43,
+        "client_id": "c",
+        "key": "at43"
+      },
+      "out": {
+        "step": "s05",
+        "op": "advance",
+        "events": [],
+        "result": {
+          "day": 43
+        }
+      }
+    },
+    {
+      "in": {
+        "step": "s06",
+        "op": "switch",
+        "subscription_id": "s",
+        "plan": "future",
+        "client_id": "c",
+        "key": "early"
+      },
+      "out": {
+        "step": "s06",
+        "op": "switch",
+        "events": [],
+        "error": "plan_not_yet_available"
+      }
+    },
+    {
+      "in": {
+        "step": "s07",
+        "op": "switch",
+        "subscription_id": "s",
+        "plan": "missing",
+        "client_id": "c",
+        "key": "missing"
+      },
+      "out": {
+        "step": "s07",
+        "op": "switch",
+        "events": [],
+        "error": "unknown_plan"
+      }
+    },
+    {
+      "in": {
+        "step": "s08",
+        "op": "switch",
+        "subscription_id": "s",
+        "plan": "future",
+        "client_id": "c",
+        "key": "on_eff"
+      },
+      "out": {
+        "step": "s08",
+        "op": "switch",
+        "events": [
+          {
+            "kind": "plan_switched",
+            "day": 43,
+            "subscription_id": "s",
+            "prior_plan": "basic",
+            "plan": "future",
+            "version": "f1",
+            "unit_price": 3000
+          }
+        ],
+        "result": {
+          "subscription_id": "s",
+          "state": "active",
+          "plan": "future",
+          "cancel_pending": false,
+          "trial_end_day": null,
+          "cycle": {
+            "start_day": 35,
+            "end_day": 65
+          },
+          "service_end_day_exclusive": null,
+          "end_reason": null
+        }
+      }
+    },
+    {
+      "in": {
+        "step": "s09",
+        "op": "advance",
+        "day": 45,
+        "client_id": "c",
+        "key": "at45"
+      },
+      "out": {
+        "step": "s09",
+        "op": "advance",
+        "events": [],
+        "result": {
+          "day": 45
+        }
+      }
+    },
+    {
+      "in": {
+        "step": "s10",
+        "op": "switch",
+        "subscription_id": "s",
+        "plan": "future",
+        "client_id": "c",
+        "key": "price_only"
+      },
+      "out": {
+        "step": "s10",
+        "op": "switch",
+        "events": [],
+        "error": "same_plan"
+      }
+    },
+    {
+      "in": {
+        "step": "s11",
+        "op": "advance",
+        "day": 67,
+        "client_id": "c",
+        "key": "jump67"
+      },
+      "out": {
+        "step": "s11",
+        "op": "advance",
+        "events": [
+          {
+            "kind": "invoice_issued",
+            "day": 65,
+            "invoice_id": {
+              "subscription_id": "s",
+              "cycle_start_day": 35
+            },
+            "amount": 2467
+          },
+          {
+            "kind": "cycle_opened",
+            "day": 65,
+            "subscription_id": "s",
+            "plan": "future",
+            "version": "f2",
+            "unit_price": 4000,
+            "cycle": {
+              "start_day": 65,
+              "end_day": 95
+            }
+          }
+        ],
+        "result": {
+          "day": 67
+        }
+      }
+    },
+    {
+      "in": {
+        "step": "s12",
+        "op": "read_invoice",
+        "invoice_id": {
+          "subscription_id": "s",
+          "cycle_start_day": 35
+        }
+      },
+      "out": {
+        "step": "s12",
+        "op": "read_invoice",
+        "events": [],
+        "result": {
+          "invoice_id": {
+            "subscription_id": "s",
+            "cycle_start_day": 35
+          },
+          "issued_day": 65,
+          "cycle": {
+            "start_day": 35,
+            "end_day": 65
+          },
+          "pricing_policy": "invoice_half_up_30_v1",
+          "lines": [
+            {
+              "start_day": 35,
+              "end_day": 43,
+              "plan": "basic",
+              "version": "b1",
+              "unit_price": 1001,
+              "numerator": 8008
+            },
+            {
+              "start_day": 43,
+              "end_day": 65,
+              "plan": "future",
+              "version": "f1",
+              "unit_price": 3000,
+              "numerator": 66000
+            }
+          ],
+          "amount": 2467,
+          "state": "collectible",
+          "next_due_day": 65,
+          "attempts": []
+        }
+      }
+    },
+    {
+      "in": {
+        "step": "s13",
+        "op": "advance",
+        "day": 95,
+        "client_id": "c",
+        "key": "close95"
+      },
+      "out": {
+        "step": "s13",
+        "op": "advance",
+        "events": [
+          {
+            "kind": "invoice_issued",
+            "day": 95,
+            "invoice_id": {
+              "subscription_id": "s",
+              "cycle_start_day": 65
+            },
+            "amount": 4000
+          },
+          {
+            "kind": "cycle_opened",
+            "day": 95,
+            "subscription_id": "s",
+            "plan": "future",
+            "version": "f3",
+            "unit_price": 5000,
+            "cycle": {
+              "start_day": 95,
+              "end_day": 125
+            }
+          }
+        ],
+        "result": {
+          "day": 95
+        }
+      }
+    },
+    {
+      "in": {
+        "step": "s14",
+        "op": "list_invoices",
+        "subscription_id": "s"
+      },
+      "out": {
+        "step": "s14",
+        "op": "list_invoices",
+        "events": [],
+        "result": [
+          {
+            "invoice_id": {
+              "subscription_id": "s",
+              "cycle_start_day": 35
+            },
+            "issued_day": 65,
+            "cycle": {
+              "start_day": 35,
+              "end_day": 65
+            },
+            "pricing_policy": "invoice_half_up_30_v1",
+            "lines": [
+              {
+                "start_day": 35,
+                "end_day": 43,
+                "plan": "basic",
+                "version": "b1",
+                "unit_price": 1001,
+                "numerator": 8008
+              },
+              {
+                "start_day": 43,
+                "end_day": 65,
+                "plan": "future",
+                "version": "f1",
+                "unit_price": 3000,
+                "numerator": 66000
+              }
+            ],
+            "amount": 2467,
+            "state": "collectible",
+            "next_due_day": 65,
+            "attempts": []
+          },
+          {
+            "invoice_id": {
+              "subscription_id": "s",
+              "cycle_start_day": 65
+            },
+            "issued_day": 95,
+            "cycle": {
+              "start_day": 65,
+              "end_day": 95
+            },
+            "pricing_policy": "invoice_half_up_30_v1",
+            "lines": [
+              {
+                "start_day": 65,
+                "end_day": 95,
+                "plan": "future",
+                "version": "f2",
+                "unit_price": 4000,
+                "numerator": 120000
+              }
+            ],
+            "amount": 4000,
+            "state": "collectible",
+            "next_due_day": 95,
+            "attempts": []
+          }
+        ]
+      }
+    }
+  ]
+}

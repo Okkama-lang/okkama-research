@@ -1,0 +1,9 @@
+{"client_id":"c","day":36,"key":"at36","op":"advance","step":"s01"}
+{"client_id":"c","key":"early_f","op":"start","plan":"future","step":"s02","subscription_id":"f","trial":true}
+{"client_id":"c","key":"unknown","op":"start","plan":"missing","step":"s03","subscription_id":"u","trial":false}
+{"client_id":"c","key":"s","op":"start","plan":"plus","step":"s04","subscription_id":"s","trial":true}
+{"client_id":"c","day":44,"key":"jump44","op":"advance","step":"s05"}
+{"client_id":"c","key":"early_f","op":"start","plan":"future","step":"s06","subscription_id":"f","trial":true}
+{"client_id":"c","key":"now_f","op":"start","plan":"future","step":"s07","subscription_id":"f","trial":false}
+{"client_id":"c","day":71,"key":"close","op":"advance","step":"s08"}
+{"invoice_id":{"cycle_start_day":41,"subscription_id":"s"},"op":"read_invoice","step":"s09"}

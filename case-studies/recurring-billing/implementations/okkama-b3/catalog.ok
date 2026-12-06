@@ -1,0 +1,38 @@
+module recurring_billing;
+
+enum RateSelection = (
+    available(rate is Rate),
+    refused(code is string)
+);
+
+object Catalog {
+    has by_plan is %string:@Rate;
+
+    Catalog(:by_plan);
+
+    select(plan is string, day is int) is RateSelection {
+        if !by_plan.has(plan) {
+            return RateSelection.refused("unknown_plan");
+        }
+        let versions = by_plan[plan];
+        // The shared ingress contract requires strictly increasing effective days.
+        for 0..versions.size() -> offset {
+            let item = versions[versions.size() - 1 - offset];
+            if item::Observation::effective_day <= day {
+                return RateSelection.available(item);
+            }
+        }
+        RateSelection.refused("plan_not_yet_available");
+    }
+
+    at_boundary(plan is string, day is int) is Rate {
+        match self.select(plan, day) {
+            case RateSelection.available(rate) {
+                rate;
+            }
+            case RateSelection.refused(code) {
+                panic "active plan unavailable at boundary: " + code;
+            }
+        };
+    }
+}

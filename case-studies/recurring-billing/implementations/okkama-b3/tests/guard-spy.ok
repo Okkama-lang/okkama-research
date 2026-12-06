@@ -1,0 +1,83 @@
+module recurring_billing;
+
+import "async/atomic" take Atomic;
+import "io/stdout" take Stdout;
+
+object Spy does CollectionPolicy {
+    has history is Atomic<@string>;
+
+    Spy(:history);
+
+    after_failure(ordinal is int, actual_day is int) is RetryDecision {
+        history.replace(history.value() + [ordinal.string() + "@" + actual_day.string()]);
+        RetryThree().after_failure(ordinal, actual_day);
+    }
+}
+
+object Probe {
+    has current is Atomic<Ledger>;
+    has calls is Atomic<@string>;
+
+    Probe() {
+        let journal is Atomic<@string> = Atomic([]);
+        calls = journal;
+        let rate = Rate(p: "basic", v: "b1", n: 1001, effective: 0);
+        current = Atomic(
+            Ledger(
+                catalog: Catalog(by_plan: ["basic": [rate]]),
+                prorates: true,
+                policy: Spy(history: journal)
+            )
+        );
+    }
+
+    write(key is string, command is Write, count is int, error is string) is void {
+        let result = current.value().execute("c", key, command);
+        current.replace(result.ledger());
+        match result.receipt().result() {
+            case Outcome.refused(code) {
+                if error != code {
+                    panic "unexpected error on " + key + ": " + code;
+                }
+            }
+            else {
+                if error != "" {
+                    panic "expected refusal on " + key;
+                }
+            }
+        };
+        if calls.value().size() != count {
+            panic "unexpected spy count on " + key;
+        }
+    }
+
+    verify_history() is void {
+        if calls.value() != ["1@30", "2@31", "3@33"] {
+            panic "unexpected policy calls";
+        }
+    }
+}
+
+main() is int {
+    let probe = Probe();
+    probe.write("start", Write.start("s", "basic", false), 0, "");
+    probe.write("unknown", Write.attempt("s", 0, "failure"), 0, "unknown_invoice");
+    probe.write("a30", Write.advance(30), 0, "");
+    probe.write("f1", Write.attempt("s", 0, "failure"), 1, "");
+    probe.write("f1", Write.attempt("s", 0, "failure"), 1, "");
+    probe.write("f1", Write.attempt("s", 0, "success"), 1, "key_conflict");
+    probe.write("early", Write.attempt("s", 0, "failure"), 1, "not_due");
+    probe.write("a31", Write.advance(31), 1, "");
+    probe.write("early", Write.attempt("s", 0, "failure"), 1, "not_due");
+    probe.write("f2", Write.attempt("s", 0, "failure"), 2, "");
+    probe.write("a33", Write.advance(33), 2, "");
+    probe.write("f3", Write.attempt("s", 0, "failure"), 3, "");
+    probe.write("f3", Write.attempt("s", 0, "failure"), 3, "");
+    probe.write("terminal", Write.attempt("s", 0, "failure"), 3, "terminal_invoice");
+    probe.write("a60", Write.advance(60), 3, "");
+    probe.write("paid", Write.attempt("s", 30, "success"), 3, "");
+    probe.write("paid", Write.attempt("s", 30, "success"), 3, "");
+    probe.verify_history();
+    Stdout().writeln("PASS policy spy: 1@30 2@31 3@33 only");
+    0;
+}

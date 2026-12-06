@@ -1,0 +1,9 @@
+{
+  "fixture": "t3-sealed-pricing.json",
+  "fixture_sha256": "d8537d63f94fbb1d640fac133874bd4f7fd200a0385328d4ddeaa1462f0f5116",
+  "source_sha256": "d9374984afabc629fcecc21a57ae05d5eb4674871aa76150848908fd0416c5d4",
+  "exit_status": 0,
+  "expected_receipts": 21,
+  "observed_receipts": 21,
+  "result": "exact_match"
+}

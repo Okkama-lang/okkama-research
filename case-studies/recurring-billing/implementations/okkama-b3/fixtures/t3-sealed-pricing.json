@@ -1,0 +1,902 @@
+{
+  "config": {
+    "revision": "b3",
+    "retry_policy": "retry3",
+    "catalog": [
+      {
+        "plan": "basic",
+        "versions": [
+          {
+            "version": "b1",
+            "effective_day": 0,
+            "unit_price": 1001
+          }
+        ]
+      },
+      {
+        "plan": "plus",
+        "versions": [
+          {
+            "version": "p1",
+            "effective_day": 0,
+            "unit_price": 2002
+          },
+          {
+            "version": "p2",
+            "effective_day": 40,
+            "unit_price": 2401
+          }
+        ]
+      }
+    ]
+  },
+  "steps": [
+    {
+      "in": {
+        "step": "s01",
+        "op": "start",
+        "subscription_id": "s",
+        "plan": "basic",
+        "trial": true,
+        "client_id": "c",
+        "key": "start"
+      },
+      "out": {
+        "step": "s01",
+        "op": "start",
+        "events": [
+          {
+            "kind": "trial_started",
+            "day": 0,
+            "subscription_id": "s",
+            "plan": "basic",
+            "trial_end_day": 5
+          }
+        ],
+        "result": {
+          "subscription_id": "s",
+          "state": "trial",
+          "plan": "basic",
+          "cancel_pending": false,
+          "trial_end_day": 5,
+          "cycle": null,
+          "service_end_day_exclusive": null,
+          "end_reason": null
+        }
+      }
+    },
+    {
+      "in": {
+        "step": "s02",
+        "op": "advance",
+        "day": 5,
+        "client_id": "c",
+        "key": "at5"
+      },
+      "out": {
+        "step": "s02",
+        "op": "advance",
+        "events": [
+          {
+            "kind": "cycle_opened",
+            "day": 5,
+            "subscription_id": "s",
+            "plan": "basic",
+            "version": "b1",
+            "unit_price": 1001,
+            "cycle": {
+              "start_day": 5,
+              "end_day": 35
+            }
+          }
+        ],
+        "result": {
+          "day": 5
+        }
+      }
+    },
+    {
+      "in": {
+        "step": "s03",
+        "op": "advance",
+        "day": 20,
+        "client_id": "c",
+        "key": "at20"
+      },
+      "out": {
+        "step": "s03",
+        "op": "advance",
+        "events": [],
+        "result": {
+          "day": 20
+        }
+      }
+    },
+    {
+      "in": {
+        "step": "s04",
+        "op": "switch",
+        "subscription_id": "s",
+        "plan": "plus",
+        "client_id": "c",
+        "key": "switch"
+      },
+      "out": {
+        "step": "s04",
+        "op": "switch",
+        "events": [
+          {
+            "kind": "plan_switched",
+            "day": 20,
+            "subscription_id": "s",
+            "prior_plan": "basic",
+            "plan": "plus",
+            "version": "p1",
+            "unit_price": 2002
+          }
+        ],
+        "result": {
+          "subscription_id": "s",
+          "state": "active",
+          "plan": "plus",
+          "cancel_pending": false,
+          "trial_end_day": null,
+          "cycle": {
+            "start_day": 5,
+            "end_day": 35
+          },
+          "service_end_day_exclusive": null,
+          "end_reason": null
+        }
+      }
+    },
+    {
+      "in": {
+        "step": "s05",
+        "op": "advance",
+        "day": 35,
+        "client_id": "c",
+        "key": "close35"
+      },
+      "out": {
+        "step": "s05",
+        "op": "advance",
+        "events": [
+          {
+            "kind": "invoice_issued",
+            "day": 35,
+            "invoice_id": {
+              "subscription_id": "s",
+              "cycle_start_day": 5
+            },
+            "amount": 1502
+          },
+          {
+            "kind": "cycle_opened",
+            "day": 35,
+            "subscription_id": "s",
+            "plan": "plus",
+            "version": "p1",
+            "unit_price": 2002,
+            "cycle": {
+              "start_day": 35,
+              "end_day": 65
+            }
+          }
+        ],
+        "result": {
+          "day": 35
+        }
+      }
+    },
+    {
+      "in": {
+        "step": "s06",
+        "op": "advance",
+        "day": 65,
+        "client_id": "c",
+        "key": "close65"
+      },
+      "out": {
+        "step": "s06",
+        "op": "advance",
+        "events": [
+          {
+            "kind": "invoice_issued",
+            "day": 65,
+            "invoice_id": {
+              "subscription_id": "s",
+              "cycle_start_day": 35
+            },
+            "amount": 2002
+          },
+          {
+            "kind": "cycle_opened",
+            "day": 65,
+            "subscription_id": "s",
+            "plan": "plus",
+            "version": "p2",
+            "unit_price": 2401,
+            "cycle": {
+              "start_day": 65,
+              "end_day": 95
+            }
+          }
+        ],
+        "result": {
+          "day": 65
+        }
+      }
+    },
+    {
+      "in": {
+        "step": "s07",
+        "op": "attempt",
+        "invoice_id": {
+          "subscription_id": "s",
+          "cycle_start_day": 5
+        },
+        "decision": "failure",
+        "client_id": "c",
+        "key": "f1"
+      },
+      "out": {
+        "step": "s07",
+        "op": "attempt",
+        "events": [
+          {
+            "kind": "collection_attempted",
+            "day": 65,
+            "invoice_id": {
+              "subscription_id": "s",
+              "cycle_start_day": 5
+            },
+            "attempt": {
+              "ordinal": 1,
+              "day": 65,
+              "decision": "failure",
+              "next_due_day": 66
+            },
+            "state": "collectible"
+          }
+        ],
+        "result": {
+          "invoice_id": {
+            "subscription_id": "s",
+            "cycle_start_day": 5
+          },
+          "issued_day": 35,
+          "cycle": {
+            "start_day": 5,
+            "end_day": 35
+          },
+          "pricing_policy": "invoice_half_up_30_v1",
+          "lines": [
+            {
+              "start_day": 5,
+              "end_day": 20,
+              "plan": "basic",
+              "version": "b1",
+              "unit_price": 1001,
+              "numerator": 15015
+            },
+            {
+              "start_day": 20,
+              "end_day": 35,
+              "plan": "plus",
+              "version": "p1",
+              "unit_price": 2002,
+              "numerator": 30030
+            }
+          ],
+          "amount": 1502,
+          "state": "collectible",
+          "next_due_day": 66,
+          "attempts": [
+            {
+              "ordinal": 1,
+              "day": 65,
+              "decision": "failure",
+              "next_due_day": 66
+            }
+          ]
+        }
+      }
+    },
+    {
+      "in": {
+        "step": "s08",
+        "op": "advance",
+        "day": 66,
+        "client_id": "c",
+        "key": "at66"
+      },
+      "out": {
+        "step": "s08",
+        "op": "advance",
+        "events": [],
+        "result": {
+          "day": 66
+        }
+      }
+    },
+    {
+      "in": {
+        "step": "s09",
+        "op": "cancel",
+        "subscription_id": "s",
+        "client_id": "c",
+        "key": "cancel66"
+      },
+      "out": {
+        "step": "s09",
+        "op": "cancel",
+        "events": [
+          {
+            "kind": "cancellation_scheduled",
+            "day": 66,
+            "subscription_id": "s",
+            "effective_day": 95
+          }
+        ],
+        "result": {
+          "subscription_id": "s",
+          "state": "active",
+          "plan": "plus",
+          "cancel_pending": true,
+          "trial_end_day": null,
+          "cycle": {
+            "start_day": 65,
+            "end_day": 95
+          },
+          "service_end_day_exclusive": null,
+          "end_reason": null
+        }
+      }
+    },
+    {
+      "in": {
+        "step": "s10",
+        "op": "attempt",
+        "invoice_id": {
+          "subscription_id": "s",
+          "cycle_start_day": 5
+        },
+        "decision": "success",
+        "client_id": "c",
+        "key": "paid"
+      },
+      "out": {
+        "step": "s10",
+        "op": "attempt",
+        "events": [
+          {
+            "kind": "collection_attempted",
+            "day": 66,
+            "invoice_id": {
+              "subscription_id": "s",
+              "cycle_start_day": 5
+            },
+            "attempt": {
+              "ordinal": 2,
+              "day": 66,
+              "decision": "success",
+              "next_due_day": null
+            },
+            "state": "paid"
+          }
+        ],
+        "result": {
+          "invoice_id": {
+            "subscription_id": "s",
+            "cycle_start_day": 5
+          },
+          "issued_day": 35,
+          "cycle": {
+            "start_day": 5,
+            "end_day": 35
+          },
+          "pricing_policy": "invoice_half_up_30_v1",
+          "lines": [
+            {
+              "start_day": 5,
+              "end_day": 20,
+              "plan": "basic",
+              "version": "b1",
+              "unit_price": 1001,
+              "numerator": 15015
+            },
+            {
+              "start_day": 20,
+              "end_day": 35,
+              "plan": "plus",
+              "version": "p1",
+              "unit_price": 2002,
+              "numerator": 30030
+            }
+          ],
+          "amount": 1502,
+          "state": "paid",
+          "next_due_day": null,
+          "attempts": [
+            {
+              "ordinal": 1,
+              "day": 65,
+              "decision": "failure",
+              "next_due_day": 66
+            },
+            {
+              "ordinal": 2,
+              "day": 66,
+              "decision": "success",
+              "next_due_day": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "in": {
+        "step": "s11",
+        "op": "advance",
+        "day": 67,
+        "client_id": "c",
+        "key": "at67"
+      },
+      "out": {
+        "step": "s11",
+        "op": "advance",
+        "events": [],
+        "result": {
+          "day": 67
+        }
+      }
+    },
+    {
+      "in": {
+        "step": "s12",
+        "op": "reactivate",
+        "subscription_id": "s",
+        "client_id": "c",
+        "key": "uncancel"
+      },
+      "out": {
+        "step": "s12",
+        "op": "reactivate",
+        "events": [
+          {
+            "kind": "cancellation_cleared",
+            "day": 67,
+            "subscription_id": "s"
+          }
+        ],
+        "result": {
+          "subscription_id": "s",
+          "state": "active",
+          "plan": "plus",
+          "cancel_pending": false,
+          "trial_end_day": null,
+          "cycle": {
+            "start_day": 65,
+            "end_day": 95
+          },
+          "service_end_day_exclusive": null,
+          "end_reason": null
+        }
+      }
+    },
+    {
+      "in": {
+        "step": "s13",
+        "op": "advance",
+        "day": 95,
+        "client_id": "c",
+        "key": "close95"
+      },
+      "out": {
+        "step": "s13",
+        "op": "advance",
+        "events": [
+          {
+            "kind": "invoice_issued",
+            "day": 95,
+            "invoice_id": {
+              "subscription_id": "s",
+              "cycle_start_day": 65
+            },
+            "amount": 2401
+          },
+          {
+            "kind": "cycle_opened",
+            "day": 95,
+            "subscription_id": "s",
+            "plan": "plus",
+            "version": "p2",
+            "unit_price": 2401,
+            "cycle": {
+              "start_day": 95,
+              "end_day": 125
+            }
+          }
+        ],
+        "result": {
+          "day": 95
+        }
+      }
+    },
+    {
+      "in": {
+        "step": "s14",
+        "op": "advance",
+        "day": 96,
+        "client_id": "c",
+        "key": "at96"
+      },
+      "out": {
+        "step": "s14",
+        "op": "advance",
+        "events": [],
+        "result": {
+          "day": 96
+        }
+      }
+    },
+    {
+      "in": {
+        "step": "s15",
+        "op": "cancel",
+        "subscription_id": "s",
+        "client_id": "c",
+        "key": "cancel96"
+      },
+      "out": {
+        "step": "s15",
+        "op": "cancel",
+        "events": [
+          {
+            "kind": "cancellation_scheduled",
+            "day": 96,
+            "subscription_id": "s",
+            "effective_day": 125
+          }
+        ],
+        "result": {
+          "subscription_id": "s",
+          "state": "active",
+          "plan": "plus",
+          "cancel_pending": true,
+          "trial_end_day": null,
+          "cycle": {
+            "start_day": 95,
+            "end_day": 125
+          },
+          "service_end_day_exclusive": null,
+          "end_reason": null
+        }
+      }
+    },
+    {
+      "in": {
+        "step": "s16",
+        "op": "advance",
+        "day": 125,
+        "client_id": "c",
+        "key": "close125"
+      },
+      "out": {
+        "step": "s16",
+        "op": "advance",
+        "events": [
+          {
+            "kind": "invoice_issued",
+            "day": 125,
+            "invoice_id": {
+              "subscription_id": "s",
+              "cycle_start_day": 95
+            },
+            "amount": 2401
+          },
+          {
+            "kind": "service_ended",
+            "day": 125,
+            "subscription_id": "s",
+            "reason": "cancelled"
+          }
+        ],
+        "result": {
+          "day": 125
+        }
+      }
+    },
+    {
+      "in": {
+        "step": "s17",
+        "op": "advance",
+        "day": 35,
+        "client_id": "c",
+        "key": "close35"
+      },
+      "out": {
+        "step": "s17",
+        "op": "advance",
+        "events": [
+          {
+            "kind": "invoice_issued",
+            "day": 35,
+            "invoice_id": {
+              "subscription_id": "s",
+              "cycle_start_day": 5
+            },
+            "amount": 1502
+          },
+          {
+            "kind": "cycle_opened",
+            "day": 35,
+            "subscription_id": "s",
+            "plan": "plus",
+            "version": "p1",
+            "unit_price": 2002,
+            "cycle": {
+              "start_day": 35,
+              "end_day": 65
+            }
+          }
+        ],
+        "result": {
+          "day": 35
+        }
+      }
+    },
+    {
+      "in": {
+        "step": "s18",
+        "op": "attempt",
+        "invoice_id": {
+          "subscription_id": "s",
+          "cycle_start_day": 5
+        },
+        "decision": "failure",
+        "client_id": "c",
+        "key": "f1"
+      },
+      "out": {
+        "step": "s18",
+        "op": "attempt",
+        "events": [
+          {
+            "kind": "collection_attempted",
+            "day": 65,
+            "invoice_id": {
+              "subscription_id": "s",
+              "cycle_start_day": 5
+            },
+            "attempt": {
+              "ordinal": 1,
+              "day": 65,
+              "decision": "failure",
+              "next_due_day": 66
+            },
+            "state": "collectible"
+          }
+        ],
+        "result": {
+          "invoice_id": {
+            "subscription_id": "s",
+            "cycle_start_day": 5
+          },
+          "issued_day": 35,
+          "cycle": {
+            "start_day": 5,
+            "end_day": 35
+          },
+          "pricing_policy": "invoice_half_up_30_v1",
+          "lines": [
+            {
+              "start_day": 5,
+              "end_day": 20,
+              "plan": "basic",
+              "version": "b1",
+              "unit_price": 1001,
+              "numerator": 15015
+            },
+            {
+              "start_day": 20,
+              "end_day": 35,
+              "plan": "plus",
+              "version": "p1",
+              "unit_price": 2002,
+              "numerator": 30030
+            }
+          ],
+          "amount": 1502,
+          "state": "collectible",
+          "next_due_day": 66,
+          "attempts": [
+            {
+              "ordinal": 1,
+              "day": 65,
+              "decision": "failure",
+              "next_due_day": 66
+            }
+          ]
+        }
+      }
+    },
+    {
+      "in": {
+        "step": "s19",
+        "op": "reactivate",
+        "subscription_id": "s",
+        "client_id": "c",
+        "key": "after_end"
+      },
+      "out": {
+        "step": "s19",
+        "op": "reactivate",
+        "events": [],
+        "error": "invalid_subscription_state"
+      }
+    },
+    {
+      "in": {
+        "step": "s20",
+        "op": "read_subscription",
+        "subscription_id": "s"
+      },
+      "out": {
+        "step": "s20",
+        "op": "read_subscription",
+        "events": [],
+        "result": {
+          "subscription_id": "s",
+          "state": "ended",
+          "plan": "plus",
+          "cancel_pending": false,
+          "trial_end_day": null,
+          "cycle": null,
+          "service_end_day_exclusive": 125,
+          "end_reason": "cancelled"
+        }
+      }
+    },
+    {
+      "in": {
+        "step": "s21",
+        "op": "list_invoices",
+        "subscription_id": "s"
+      },
+      "out": {
+        "step": "s21",
+        "op": "list_invoices",
+        "events": [],
+        "result": [
+          {
+            "invoice_id": {
+              "subscription_id": "s",
+              "cycle_start_day": 5
+            },
+            "issued_day": 35,
+            "cycle": {
+              "start_day": 5,
+              "end_day": 35
+            },
+            "pricing_policy": "invoice_half_up_30_v1",
+            "lines": [
+              {
+                "start_day": 5,
+                "end_day": 20,
+                "plan": "basic",
+                "version": "b1",
+                "unit_price": 1001,
+                "numerator": 15015
+              },
+              {
+                "start_day": 20,
+                "end_day": 35,
+                "plan": "plus",
+                "version": "p1",
+                "unit_price": 2002,
+                "numerator": 30030
+              }
+            ],
+            "amount": 1502,
+            "state": "paid",
+            "next_due_day": null,
+            "attempts": [
+              {
+                "ordinal": 1,
+                "day": 65,
+                "decision": "failure",
+                "next_due_day": 66
+              },
+              {
+                "ordinal": 2,
+                "day": 66,
+                "decision": "success",
+                "next_due_day": null
+              }
+            ]
+          },
+          {
+            "invoice_id": {
+              "subscription_id": "s",
+              "cycle_start_day": 35
+            },
+            "issued_day": 65,
+            "cycle": {
+              "start_day": 35,
+              "end_day": 65
+            },
+            "pricing_policy": "invoice_half_up_30_v1",
+            "lines": [
+              {
+                "start_day": 35,
+                "end_day": 65,
+                "plan": "plus",
+                "version": "p1",
+                "unit_price": 2002,
+                "numerator": 60060
+              }
+            ],
+            "amount": 2002,
+            "state": "collectible",
+            "next_due_day": 65,
+            "attempts": []
+          },
+          {
+            "invoice_id": {
+              "subscription_id": "s",
+              "cycle_start_day": 65
+            },
+            "issued_day": 95,
+            "cycle": {
+              "start_day": 65,
+              "end_day": 95
+            },
+            "pricing_policy": "invoice_half_up_30_v1",
+            "lines": [
+              {
+                "start_day": 65,
+                "end_day": 95,
+                "plan": "plus",
+                "version": "p2",
+                "unit_price": 2401,
+                "numerator": 72030
+              }
+            ],
+            "amount": 2401,
+            "state": "collectible",
+            "next_due_day": 95,
+            "attempts": []
+          },
+          {
+            "invoice_id": {
+              "subscription_id": "s",
+              "cycle_start_day": 95
+            },
+            "issued_day": 125,
+            "cycle": {
+              "start_day": 95,
+              "end_day": 125
+            },
+            "pricing_policy": "invoice_half_up_30_v1",
+            "lines": [
+              {
+                "start_day": 95,
+                "end_day": 125,
+                "plan": "plus",
+                "version": "p2",
+                "unit_price": 2401,
+                "numerator": 72030
+              }
+            ],
+            "amount": 2401,
+            "state": "collectible",
+            "next_due_day": 125,
+            "attempts": []
+          }
+        ]
+      }
+    }
+  ]
+}
