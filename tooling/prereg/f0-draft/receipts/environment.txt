@@ -1,0 +1,15 @@
+Linux 6.18.64 x86_64
+VERSION_ID="13"
+DEBIAN_VERSION_FULL=13.7
+ID=debian
+Python 3.12.16
+GNU bash, version 5.2.37(1)-release (x86_64-pc-linux-gnu)
+tar (GNU tar) 1.35
+sha256sum (GNU coreutils) 9.7
+glibc 2.41
+okkama 0.7.4
+platform  linux-x86_64
+binary    <toolchain>/bin/okkama
+std       <toolchain>/lib/okkama/std
+icu       (not found)
+sparrow 0.7.4

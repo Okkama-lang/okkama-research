@@ -1,0 +1,431 @@
+{
+  "entries": [
+    {
+      "git_blob": "d2d5a6a364f195dc39206578332ce1ddda2d7027",
+      "git_mode": "100644",
+      "path": "case-studies/payment/fixtures/g01-baseline.jsonl",
+      "sha256": "72a4a961709c0844bccf68f1e55ba8c7d65e4726a6fb2ef1208113b83a18feb0",
+      "size_bytes": 2439
+    },
+    {
+      "git_blob": "df6c464f79aedb497332274e0a131ebeacb7308d",
+      "git_mode": "100644",
+      "path": "case-studies/payment/fixtures/g02-delta1.jsonl",
+      "sha256": "847d16b6864f3bac45f61ffa361ab6ce6036566e8dc353e819676f6a810c6061",
+      "size_bytes": 2541
+    },
+    {
+      "git_blob": "558680a96b7279884d6a534e78b6a03bcb820370",
+      "git_mode": "100644",
+      "path": "case-studies/payment/fixtures/g03-allow-eligible.jsonl",
+      "sha256": "e3f38059fcb669c53591b22db4b1a6902f79cba65d774589f94e8ea206ce4295",
+      "size_bytes": 1853
+    },
+    {
+      "git_blob": "8e34544f964d5623061e6fd215f45017915ca783",
+      "git_mode": "100644",
+      "path": "case-studies/payment/fixtures/g03-per-refund-limit.jsonl",
+      "sha256": "d3f802c1ba60e187fdf10d3bb89372907ee42bde2f9cf39825ca8bb08054d383",
+      "size_bytes": 1753
+    },
+    {
+      "git_blob": "e734c15a8ce1e34a6d5fca8cb824fc448c200c20",
+      "git_mode": "100644",
+      "path": "case-studies/payment/h3-baseline/CONSUMERS.sha256",
+      "sha256": "5ca5e4d3784a21261f72cf1e72680528245df71e4f393e4b15fa0cb8586c69d9",
+      "size_bytes": 945
+    },
+    {
+      "git_blob": "b7fc0a2ddbe5e28f099e88f63ecf34e07cecb74c",
+      "git_mode": "100644",
+      "path": "case-studies/payment/h3-baseline/README.md",
+      "sha256": "d9d97c279b69c3d729393502a2e767cf18449014458bf3708c244f3f34a8805d",
+      "size_bytes": 8134
+    },
+    {
+      "git_blob": "e17fd525cd05c4690e944e05941e1cff26ffc587",
+      "git_mode": "100644",
+      "path": "case-studies/payment/h3-baseline/SHA256SUMS",
+      "sha256": "c790c7c525c297e4f8e5b47a4164d2d43283ecb9923037e1089b85d741fdb286",
+      "size_bytes": 1953
+    },
+    {
+      "git_blob": "e471cded5048d431db0f1b146cd3145dd3a5a767",
+      "git_mode": "100644",
+      "path": "case-studies/payment/h3-baseline/arms/cap/ledger.ok",
+      "sha256": "d21843f1a8454541f0a8f9bb14afd07d2355b7146bec58ed89addbe700f8c487",
+      "size_bytes": 7728
+    },
+    {
+      "git_blob": "f33410833f56d9a9842a651c463c0693d9f1b0d0",
+      "git_mode": "100644",
+      "path": "case-studies/payment/h3-baseline/arms/cap/main.ok",
+      "sha256": "a83902478496b3ad1845e31fac95190a1d1e99ed922e79298af9183391030db7",
+      "size_bytes": 1672
+    },
+    {
+      "git_blob": "935dcdb6fee6998648e4cf10c2c3c13d335295d4",
+      "git_mode": "100644",
+      "path": "case-studies/payment/h3-baseline/arms/cap/membership_consumer.ok",
+      "sha256": "bbc5a89973fefb989ed0be5c08ffd3d97645be28cb5a6e251ede85f06e083a30",
+      "size_bytes": 883
+    },
+    {
+      "git_blob": "79c88fa879ab6d02a3547ae584f884fe32d50e5c",
+      "git_mode": "100644",
+      "path": "case-studies/payment/h3-baseline/arms/cap/summary_consumer.ok",
+      "sha256": "0a5f47357240a6eb8e7182b532040c955f8d10b182cac7ef0be18938861377a1",
+      "size_bytes": 702
+    },
+    {
+      "git_blob": "907fe917b749f974c96c0210b26d98a66d341645",
+      "git_mode": "100644",
+      "path": "case-studies/payment/h3-baseline/arms/cap/timeline_consumer.ok",
+      "sha256": "107dd0e091dfc34b4f3ffe03694cff92fd0eea7e5aa98afc896aaf95f9b10589",
+      "size_bytes": 591
+    },
+    {
+      "git_blob": "7037c5f7a5c63edc07edefc97babf6b40d3a3cd6",
+      "git_mode": "100644",
+      "path": "case-studies/payment/h3-baseline/arms/cap/wire.ok",
+      "sha256": "1520922011fc94a1d6a93ba3accc5a01dfc6fa5f5e8824420332078b4036e7a8",
+      "size_bytes": 2210
+    },
+    {
+      "git_blob": "ceac437f9b471941f30f9d38834329154a6dd18b",
+      "git_mode": "100644",
+      "path": "case-studies/payment/h3-baseline/arms/projection/ledger.ok",
+      "sha256": "68e8c6af264bf8fb122c688df68977283e43b04f8df3a2ba7905f67cbf63e25b",
+      "size_bytes": 8621
+    },
+    {
+      "git_blob": "f33410833f56d9a9842a651c463c0693d9f1b0d0",
+      "git_mode": "100644",
+      "path": "case-studies/payment/h3-baseline/arms/projection/main.ok",
+      "sha256": "a83902478496b3ad1845e31fac95190a1d1e99ed922e79298af9183391030db7",
+      "size_bytes": 1672
+    },
+    {
+      "git_blob": "935dcdb6fee6998648e4cf10c2c3c13d335295d4",
+      "git_mode": "100644",
+      "path": "case-studies/payment/h3-baseline/arms/projection/membership_consumer.ok",
+      "sha256": "bbc5a89973fefb989ed0be5c08ffd3d97645be28cb5a6e251ede85f06e083a30",
+      "size_bytes": 883
+    },
+    {
+      "git_blob": "f90ce7ce20766c374c3bcc075b46503090c55b99",
+      "git_mode": "100644",
+      "path": "case-studies/payment/h3-baseline/arms/projection/summary_consumer.ok",
+      "sha256": "16270c2509d0099345dbbe68f78112d6262da5d41ffbed50094308cbfa9c5092",
+      "size_bytes": 706
+    },
+    {
+      "git_blob": "0ef6328cf41b50bb1c3b65c6da0e1beb77352b60",
+      "git_mode": "100644",
+      "path": "case-studies/payment/h3-baseline/arms/projection/timeline_consumer.ok",
+      "sha256": "c4696d5528479a49973d19f59c515f8ae3fddb17535a397bc0034dc3cd115487",
+      "size_bytes": 566
+    },
+    {
+      "git_blob": "7037c5f7a5c63edc07edefc97babf6b40d3a3cd6",
+      "git_mode": "100644",
+      "path": "case-studies/payment/h3-baseline/arms/projection/wire.ok",
+      "sha256": "1520922011fc94a1d6a93ba3accc5a01dfc6fa5f5e8824420332078b4036e7a8",
+      "size_bytes": 2210
+    },
+    {
+      "git_blob": "d2d5a6a364f195dc39206578332ce1ddda2d7027",
+      "git_mode": "100644",
+      "path": "case-studies/payment/h3-baseline/controls/g01-baseline.jsonl",
+      "sha256": "72a4a961709c0844bccf68f1e55ba8c7d65e4726a6fb2ef1208113b83a18feb0",
+      "size_bytes": 2439
+    },
+    {
+      "git_blob": "0b96aba8a065aac78a234fd69355e04a06548034",
+      "git_mode": "100644",
+      "path": "case-studies/payment/h3-baseline/controls/payment_compare.py",
+      "sha256": "767b37f10fd1be05b2159c58e22f80b7f8545be23fc812c603006f7eaef965e1",
+      "size_bytes": 9769
+    },
+    {
+      "git_blob": "39961284364637797a5352d709f634415295719e",
+      "git_mode": "100644",
+      "path": "case-studies/payment/h3-baseline/provenance/calibration-source.sha256",
+      "sha256": "8df47e4639313b936cce426ba85b9cac23c0040540c914bf165796fa7e65f16c",
+      "size_bytes": 329
+    },
+    {
+      "git_blob": "28ade7c026b9dac7134c9350073363dbc0b8b8e5",
+      "git_mode": "100644",
+      "path": "case-studies/payment/h3-baseline/provenance/extract-consumers.py",
+      "sha256": "13cad1934883dcb8163a9e8982c276c56f2bd1849d7a77379678cfee801c5b47",
+      "size_bytes": 3576
+    },
+    {
+      "git_blob": "abaa8b5537f2947770903e8da35b2e213a2bf155",
+      "git_mode": "100644",
+      "path": "case-studies/payment/h3-baseline/provenance/ordinary-projection-baseline.patch",
+      "sha256": "9a95e711e7bd761d4d4d271558040e0fa4d031e1000f56dc8919c53cc96742e8",
+      "size_bytes": 5997
+    },
+    {
+      "git_blob": "2fc05c8c18981008cb2561b249299a5e7b0ba82e",
+      "git_mode": "100644",
+      "path": "case-studies/payment/h3-baseline/provenance/upstream-baseline.md",
+      "sha256": "ddb4ae4798d8ad293fdec3d4179906c9f6502dd4355c81eec272b131486b997f",
+      "size_bytes": 2966
+    },
+    {
+      "git_blob": "718f8a40a518cc6845787de0df914cbf3af891fe",
+      "git_mode": "100644",
+      "path": "case-studies/payment/h3-baseline/run.sh",
+      "sha256": "bd1e09433291f005a19e56f17e4fdb8d9b55b86f18c7b5421fc45bd8d9beb716",
+      "size_bytes": 2353
+    },
+    {
+      "git_blob": "24a5e17a4532afc9f0a9b8404341cf736f45656c",
+      "git_mode": "100644",
+      "path": "case-studies/payment/scaffold-delta1/OBSERVERS.md",
+      "sha256": "3f05f623d070bfab18df8cb12e6404af7ea5d975e4d4b1039b6892aa535c8fbd",
+      "size_bytes": 3419
+    },
+    {
+      "git_blob": "db95e070231499442a7637fd2a7309de30b987dc",
+      "git_mode": "100644",
+      "path": "case-studies/payment/scaffold-delta1/README.md",
+      "sha256": "38b388f66a3d8ab7fe092c375cf7f113c036245489129ad18f860c3d9648dc83",
+      "size_bytes": 5748
+    },
+    {
+      "git_blob": "22989be0bad756d5137a868faff445401463a591",
+      "git_mode": "100644",
+      "path": "case-studies/payment/scaffold-delta1/arms/A.ok",
+      "sha256": "d06aa5af264f8964815308fd6874fb70011593eaba951c1aa5d63fad3dca0dd2",
+      "size_bytes": 2740
+    },
+    {
+      "git_blob": "bd6f083ebd266da0c778909ab899f4e445ae86ba",
+      "git_mode": "100644",
+      "path": "case-studies/payment/scaffold-delta1/arms/S.ok",
+      "sha256": "d4eff5e5e0b2d902eacd08158d3d3b820c66b2b343de919a6cdbdf39f1472931",
+      "size_bytes": 2410
+    },
+    {
+      "git_blob": "a90a5bced9cae6b51a3a9aae0a5016169016f4d4",
+      "git_mode": "100644",
+      "path": "case-studies/payment/scaffold-delta1/consumer.ok",
+      "sha256": "3acc899b2f4b4187064b20d00ebbebd0c9bdd55e3bb373cbe902501bd3e7cafb",
+      "size_bytes": 994
+    },
+    {
+      "git_blob": "e79b88d36695d2461c34bdbe4d2488d58d7ffabf",
+      "git_mode": "100644",
+      "path": "case-studies/payment/scaffold-delta1/controls/delta1.expected",
+      "sha256": "54f4fa113b351393365b6465db550ce12cca5994e5164132557eedefa025dbe9",
+      "size_bytes": 318
+    },
+    {
+      "git_blob": "32d5d23775b526d642871434f0d08f229eec356d",
+      "git_mode": "100644",
+      "path": "case-studies/payment/scaffold-delta1/controls/delta1.ok",
+      "sha256": "c8853ad9b90cbaa35ea81a8d558d3be6d186c34b64ff4cec958aab50b9b5f182",
+      "size_bytes": 2125
+    },
+    {
+      "git_blob": "c08149832734b2515e517418c03707a62f25b5fc",
+      "git_mode": "100644",
+      "path": "case-studies/payment/scaffold-delta1/controls/observe.ok",
+      "sha256": "d6a59e6e12ae276d9e1c9efca335a9246d8ab74cffe3c5f57ce845388c5daf96",
+      "size_bytes": 2668
+    },
+    {
+      "git_blob": "c8deb6eeea69cb84b3b2fb02a055941a0d83a488",
+      "git_mode": "100644",
+      "path": "case-studies/payment/scaffold-delta1/controls/observer-muted.ok",
+      "sha256": "ab259e6dac5164ede56174482a7053100802ebfff30dd67377e8e527cfe77542",
+      "size_bytes": 76
+    },
+    {
+      "git_blob": "ba0befd7b53f380d0792809060d14bbec18b55f9",
+      "git_mode": "100644",
+      "path": "case-studies/payment/scaffold-delta1/controls/observer-recorded.expected",
+      "sha256": "4f4af295d744d5ba5437d48a104aae4a7ee7ee7455f2e845bd4829d214106621",
+      "size_bytes": 180
+    },
+    {
+      "git_blob": "8e7ef84c8d8b01a156a79c386c0009c8f07ced20",
+      "git_mode": "100644",
+      "path": "case-studies/payment/scaffold-delta1/controls/observer-visible.expected",
+      "sha256": "728b8d571d8f7fa81097a40f0db26bfcd7e43b15643012b3a62bb6c386bdf555",
+      "size_bytes": 887
+    },
+    {
+      "git_blob": "a8a9907c3a832a432cef6d81c24183084b6f3062",
+      "git_mode": "100644",
+      "path": "case-studies/payment/scaffold-delta1/controls/observer-visible.ok",
+      "sha256": "ef19d99b4028f21b0b2b994d5405aef62c2f84367a538f013023a3801bfe9131",
+      "size_bytes": 75
+    },
+    {
+      "git_blob": "4476a50d6103e6bf098b8bea33db61978002def4",
+      "git_mode": "100644",
+      "path": "case-studies/payment/scaffold-delta1/controls/smoke.expected",
+      "sha256": "a320d3943d72736815cac2f20b30a524dc4103c6b75727f701ae55e4e9073492",
+      "size_bytes": 260
+    },
+    {
+      "git_blob": "d534836c85a13a54b1b23bf49c150abdae27db84",
+      "git_mode": "100644",
+      "path": "case-studies/payment/scaffold-delta1/controls/smoke.ok",
+      "sha256": "0279cb89de0cc5af7c05f5559bb98c438238774dafd0678a87a31b548c36f237",
+      "size_bytes": 1057
+    },
+    {
+      "git_blob": "4e9ffb2f4e0f2db8dbe2a86eab833ae25a05d8ad",
+      "git_mode": "100644",
+      "path": "case-studies/payment/scaffold-delta1/exact-observer.ok",
+      "sha256": "4f33bc138a396c9f0e3363128144716d0da9cf1da0c1fac4f6d9ddf88c566c4a",
+      "size_bytes": 1886
+    },
+    {
+      "git_blob": "61ef4a1627b173d0681285330ab1f4baded88253",
+      "git_mode": "100644",
+      "path": "case-studies/payment/scaffold-delta1/jsonl/ledger.ok",
+      "sha256": "5b9b0e411874b6712ffa9f06b5f4ce122acb8201634547b6c46325c80a7387cb",
+      "size_bytes": 9308
+    },
+    {
+      "git_blob": "bde32cea4a5cd1e72c1c7430312603c1139c1c0f",
+      "git_mode": "100644",
+      "path": "case-studies/payment/scaffold-delta1/jsonl/main.ok",
+      "sha256": "1cb273d46aaf65383a3f12cdd49022322d1de30bd2b3a4c68480a37d51b052c0",
+      "size_bytes": 2608
+    },
+    {
+      "git_blob": "ef3f510cd2b3e1481db398d96dd2ff23af970289",
+      "git_mode": "100644",
+      "path": "case-studies/payment/scaffold-delta1/jsonl/wire.ok",
+      "sha256": "9166bc74ca0d4ca2ce7e3945325720a2d9c4ff9e9018d985f5d1cf19561a8d2a",
+      "size_bytes": 3169
+    },
+    {
+      "git_blob": "ea4c3ecc2baad5d6202157ac3d1a72c848f2b9e2",
+      "git_mode": "100644",
+      "path": "case-studies/payment/scaffold-delta1/run-jsonl.sh",
+      "sha256": "5354f90c5072b2e3796189cc7e795ef88b9c2f1c338d41eab90a722d5066821f",
+      "size_bytes": 1612
+    },
+    {
+      "git_blob": "50b789e05e8fd3e2b86573e71513ef7af103edf6",
+      "git_mode": "100644",
+      "path": "case-studies/payment/scaffold-delta1/run-observers.sh",
+      "sha256": "30c9bb6b3a86ec1b20e4debfd013f0000000fc02bcf4334d8685e311026828ec",
+      "size_bytes": 1257
+    },
+    {
+      "git_blob": "e35b1ceb1b4bfb519e768ec5e2f5ae75c9e3132a",
+      "git_mode": "100644",
+      "path": "case-studies/payment/scaffold-delta1/run.sh",
+      "sha256": "e870cf45ebd28268860d3f9be936d071cca72d7760a7262a65343810ba5b2b2d",
+      "size_bytes": 874
+    },
+    {
+      "git_blob": "eece1840164a8c48ed7f814a395ed45288961b5f",
+      "git_mode": "100644",
+      "path": "case-studies/payment/scaffold-delta1/scaffold.ok",
+      "sha256": "cc64a24f39c39282f83f9344492aa5b146667b5ba8ed5f24c78ca2a6f1d3e962",
+      "size_bytes": 1225
+    },
+    {
+      "git_blob": "2fc05c8c18981008cb2561b249299a5e7b0ba82e",
+      "git_mode": "100644",
+      "path": "implementations/okkama/README.md",
+      "sha256": "ddb4ae4798d8ad293fdec3d4179906c9f6502dd4355c81eec272b131486b997f",
+      "size_bytes": 2966
+    },
+    {
+      "git_blob": "e471cded5048d431db0f1b146cd3145dd3a5a767",
+      "git_mode": "100644",
+      "path": "implementations/okkama/ledger.ok",
+      "sha256": "d21843f1a8454541f0a8f9bb14afd07d2355b7146bec58ed89addbe700f8c487",
+      "size_bytes": 7728
+    },
+    {
+      "git_blob": "d734719c2573bca9378f0d0bacb61d5a7868bdf8",
+      "git_mode": "100644",
+      "path": "implementations/okkama/main.ok",
+      "sha256": "38e75c512265873b0fd77e6520e846357b49b30789b1fb47f9a0b4d3fef61be9",
+      "size_bytes": 2515
+    },
+    {
+      "git_blob": "37cdd8939f748334a25c9368c6373f30eba93ce1",
+      "git_mode": "100644",
+      "path": "implementations/okkama/wire.ok",
+      "sha256": "2bfcb6e42b1dfdd74c90f9208fe925f01210a533407ecb8e1789eda54a9fc6e0",
+      "size_bytes": 2920
+    },
+    {
+      "git_blob": "4ee3fe903acfe1c35195afb602348ecfee2d9ecf",
+      "git_mode": "100644",
+      "path": "methodology/payment-evolution-pilot.md",
+      "sha256": "243c88dcaf410e1119862ddae387e7a9a97f4d59539701d82f0c3d9ccdc66b1f",
+      "size_bytes": 7962
+    },
+    {
+      "git_blob": "f605e944076beb8ff0fc20abdee05d317bcf0ce1",
+      "git_mode": "100644",
+      "path": "methodology/payment-pilot-preregistration.md",
+      "sha256": "ecfe3f701e887042bb0810e75882b559c55a352dfc8058721fda2c004a301f13",
+      "size_bytes": 7690
+    },
+    {
+      "git_blob": "c7a4763623f1c3eac107b065e6e9e9e53dc7106b",
+      "git_mode": "100644",
+      "path": "tooling/payment/README.md",
+      "sha256": "c2b649e4276e1f77dd1feeed5f4fcfa368132fb068a9ff5b32ccaf522f8d2f00",
+      "size_bytes": 2754
+    },
+    {
+      "git_blob": "0b96aba8a065aac78a234fd69355e04a06548034",
+      "git_mode": "100644",
+      "path": "tooling/payment/payment_compare.py",
+      "sha256": "767b37f10fd1be05b2159c58e22f80b7f8545be23fc812c603006f7eaef965e1",
+      "size_bytes": 9769
+    },
+    {
+      "git_blob": "820ba29d5ef4144b4168b4ea24b99bde76d443c8",
+      "git_mode": "100644",
+      "path": "tooling/payment/payment_oracle.py",
+      "sha256": "65a8424ec88b9761e0c8eb0fbc3eaf42a4b97d82134eda170205867d07c86b18",
+      "size_bytes": 7365
+    },
+    {
+      "git_blob": "91e782bbc48f16cc76a8ba24fd9e9f53704223bb",
+      "git_mode": "100644",
+      "path": "tooling/payment/test_payment.py",
+      "sha256": "59bb4cdf8c061c27615064506ac7b3e86baab4c516f6ddea324eb990427ed030",
+      "size_bytes": 14276
+    }
+  ],
+  "pins": {
+    "archive": "okkama-0.7.4-linux-x86_64.tar.gz",
+    "archive_sha256": "b1d3fcaadaf85dc36bd73bc78ff39e679734f57b3088e0902baf8ad4324150c2",
+    "archive_url": "https://github.com/Okkama-lang/okkama/releases/download/v0.7.4/okkama-0.7.4-linux-x86_64.tar.gz",
+    "engine_env": {
+      "interpreter": "1",
+      "jit": "0"
+    },
+    "engine_env_key": "SPARROW_CORE_INTERPRET",
+    "locale": "C",
+    "okkama_release": "v0.7.4",
+    "okkama_sha256": "f1b48a7c651720b423f342d676d03a8e3ad466e6427cafe4fc5b5f62d4bae5b9",
+    "okkama_source_commit": "ff74aa0aaf2ef922e3928179ca26634ef4c72faf",
+    "platform": "Linux x86_64",
+    "research_commit": "34ec59372bd73ca0efed04d3fbe66b640bf0d3c4",
+    "research_repository": "https://github.com/Okkama-lang/okkama-research.git",
+    "scope": "public calibration only",
+    "sparrow_sha256": "4e113ccf3ca2668f04c4dd302b8f608f9f1892d8b958f14626eda962dba09006",
+    "timezone": "UTC"
+  },
+  "status": "draft_inventory"
+}

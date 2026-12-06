@@ -1,0 +1,23 @@
+test_bounded_normal_sequences_match_separate_totals_and_posting_checks (test_payment.Evolved.test_bounded_normal_sequences_match_separate_totals_and_posting_checks) ... ok
+test_configuration_is_explicit_and_baseline_has_no_refunds (test_payment.Evolved.test_configuration_is_explicit_and_baseline_has_no_refunds) ... ok
+test_evolved_cli_end_to_end (test_payment.Evolved.test_evolved_cli_end_to_end) ... ok
+test_g02_g03_all_configurations_and_policy_spy (test_payment.Evolved.test_g02_g03_all_configurations_and_policy_spy) ... ok
+test_cli_end_to_end_reference_positive_and_process_failure (test_payment.Golden.test_cli_end_to_end_reference_positive_and_process_failure) ... ok
+test_duplicate_step_rejected_before_reference_run (test_payment.Golden.test_duplicate_step_rejected_before_reference_run) ... ok
+test_duplicate_summaries_cannot_overwrite_another_entry (test_payment.Golden.test_duplicate_summaries_cannot_overwrite_another_entry) ... ok
+test_golden (test_payment.Golden.test_golden) ... ok
+test_missing_or_additional_summaries (test_payment.Golden.test_missing_or_additional_summaries) ... ok
+test_order_and_whitespace_permitted_only_where_specified (test_payment.Golden.test_order_and_whitespace_permitted_only_where_specified) ... ok
+test_promised_timeline_order (test_payment.Golden.test_promised_timeline_order) ... ok
+test_raw_floats_duplicate_keys_and_non_json_lines (test_payment.Golden.test_raw_floats_duplicate_keys_and_non_json_lines) ... ok
+test_rejected_write_cannot_post_and_retry_cannot_double_post (test_payment.Golden.test_rejected_write_cannot_post_and_retry_cannot_double_post) ... ok
+test_strict_schema_no_extra_fields_or_boolean_amount (test_payment.Golden.test_strict_schema_no_extra_fields_or_boolean_amount) ... ok
+test_wrong_aggregate_and_error_precedence (test_payment.Golden.test_wrong_aggregate_and_error_precedence) ... ok
+test_wrong_stream_order_and_count (test_payment.Golden.test_wrong_stream_order_and_count) ... ok
+test_declined_partial_and_missing_queries (test_payment.Reference.test_declined_partial_and_missing_queries) ... ok
+test_ingress_boundaries_vs_domain (test_payment.Reference.test_ingress_boundaries_vs_domain) ... ok
+
+----------------------------------------------------------------------
+Ran 18 tests in 0.758s
+
+OK

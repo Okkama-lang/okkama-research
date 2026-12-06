@@ -3,8 +3,9 @@
 ## First report: when does an immutable transition help?
 
 **In preparation.** The full report for the payment pilot belongs in
-`payment-evolution-pilot.md` in this directory. The current public calibration
-is not the finished study.
+`payment-evolution-pilot.md` in this directory. The current public calibration is not the finished study. Read the
+[English evidence draft](payment-evolution-pilot.draft.md) or
+[Russian summary](summary.ru.draft.md).
 
 - [Design and preregistration candidate](../methodology/payment-pilot-preregistration.md)
 - [Code in five languages, build notes](../implementations/)

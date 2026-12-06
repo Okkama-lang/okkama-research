@@ -1,0 +1,15 @@
+{"step":"g02-01","op":"authorize","payment":"pay","key":"a","at":2,"amount":100,"approved":true}
+{"step":"g02-02","op":"capture","payment":"pay","key":"x","at":1,"amount":40}
+{"step":"g02-03","op":"summary","payment":"pay"}
+{"step":"g02-04","op":"expire","payment":"pay","key":"expires","at":2}
+{"step":"g02-05","op":"capture","payment":"pay","key":"y","at":2,"amount":59}
+{"step":"g02-06","op":"summary","payment":"pay"}
+{"step":"g02-07","op":"refund","payment":"pay","key":"early","at":2,"amount":1}
+{"step":"g02-08","op":"capture","payment":"pay","key":"z","at":2,"amount":1}
+{"step":"g02-09","op":"summary","payment":"pay"}
+{"step":"g02-10","op":"refund","payment":"pay","key":"early","at":2,"amount":1}
+{"step":"g02-11","op":"refund","payment":"pay","key":"full","at":3,"amount":100}
+{"step":"g02-12","op":"refund","payment":"pay","key":"full","at":3,"amount":100}
+{"step":"g02-13","op":"refund","payment":"pay","key":"again","at":3,"amount":0}
+{"step":"g02-14","op":"summary","payment":"pay"}
+{"step":"g02-15","op":"timeline","payment":"pay"}
