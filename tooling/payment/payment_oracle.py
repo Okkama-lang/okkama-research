@@ -2,12 +2,12 @@
 """Independent baseline payment state machine (not a candidate implementation)."""
 import argparse
 from dataclasses import dataclass, field
-import json
 from pathlib import Path
 import sys
 
 # Share transport validation and serialization, not transition or expected data.
-from payment_compare import Invalid, dump, read_jsonl, validate_commands
+from payment_compare import (Invalid, configuration_flags, dump, read_jsonl,
+                             validate_commands, validate_configuration)
 
 
 @dataclass
@@ -15,11 +15,12 @@ class Payment:
     state: str
     authorized: int
     captured: int = 0
+    refunded: int = 0
     events: list = field(default_factory=list)
 
     def view(self, payment):
         return dict(payment=payment, state=self.state, authorized=self.authorized,
-                    captured=self.captured, refunded=0)
+                    captured=self.captured, refunded=self.refunded)
 
 
 # State eligibility, not precedence. None is a nonexistent payment.
@@ -28,11 +29,20 @@ STEPS = {
     ("authorized", "capture"): "captured",
     ("authorized", "expire"): "expired",
 }
-WRITES = {"authorize", "capture", "expire"}
+EVOLVED_STEPS = {
+    **STEPS,
+    ("partially_captured", "capture"): "captured",
+    ("captured", "refund"): "refunded",
+    ("partially_refunded", "refund"): "refunded",
+}
+WRITES = {"authorize", "capture", "expire", "refund"}
 
 
 class Ledger:
-    def __init__(self):
+    def __init__(self, stage="baseline", policy=None, policy_probe=None):
+        validate_configuration(stage, policy)
+        self.stage, self.policy = stage, policy
+        self.policy_probe = policy_probe
         self.payments = {}
         self.replays = {}
 
@@ -43,29 +53,41 @@ class Ledger:
             return {"error": "already_exists"}
         if current is None and op != "authorize":
             return {"error": "unknown_payment"}
-        next_state = STEPS.get((None if current is None else current.state, op))
+        table = STEPS if self.stage == "baseline" else EVOLVED_STEPS
+        next_state = table.get((None if current is None else current.state, op))
         if next_state is None:
             return {"error": "invalid_state"}
         amount = cmd.get("amount", 0)
-        if op in {"authorize", "capture"} and amount <= 0:
+        amount_op = op in {"capture", "refund"}
+        if (op == "authorize" or amount_op) and amount <= 0:
             return {"error": "invalid_amount"}
-        if op == "capture":
-            remaining = current.authorized - current.captured
+        if amount_op:
+            remaining = (current.authorized - current.captured if op == "capture"
+                         else current.captured - current.refunded)
             if amount > remaining:
                 return {"error": "exceeds_remaining"}
-            if amount < remaining:
+            if op == "capture" and self.stage == "baseline" and amount < remaining:
                 return {"error": "partial_not_supported"}
+            if op == "refund":
+                if self.policy_probe is not None:
+                    self.policy_probe(amount)
+                if self.policy == "per-refund-limit" and amount > 30:
+                    return {"error": "policy_denied"}
 
         if op == "authorize":
             next_state = "authorized" if cmd["approved"] else "declined"
             current = self.payments[name] = Payment(next_state, amount if cmd["approved"] else 0)
+        elif op == "capture":
+            current.captured += amount
+            current.state = "captured" if current.captured == current.authorized else "partially_captured"
+        elif op == "refund":
+            current.refunded += amount
+            current.state = "refunded" if current.refunded == current.captured else "partially_refunded"
         else:
             current.state = next_state
-            if op == "capture":
-                current.captured += amount
         current.events.append(dict(key=cmd["key"], kind=next_state, at=cmd["at"], amount=amount))
         result = dict(payment=name, result=next_state)
-        if op == "capture":
+        if amount_op:
             result["amount"] = amount
         return result
 
@@ -94,22 +116,32 @@ class Ledger:
     def check_invariants(self):
         # Full scan intentionally measures nothing about candidate runtime cost.
         for name, payment in self.payments.items():
-            if not 0 <= payment.captured <= payment.authorized:
+            if not 0 <= payment.refunded <= payment.captured <= payment.authorized:
                 raise Invalid(f"reference {name}: monetary invariant violated")
-            if len({event["key"] for event in payment.events}) != len(payment.events):
+            events = payment.events
+            if len({event["key"] for event in events}) != len(events):
                 raise Invalid(f"reference {name}: duplicated event")
-            posted = sum(event["amount"] for event in payment.events if event["kind"] == "captured")
-            if posted != payment.captured:
-                raise Invalid(f"reference {name}: capture aggregate differs from events")
-            states = tuple(event["kind"] for event in payment.events)
-            allowed = {
-                "authorized": ("authorized",),
-                "declined": ("declined",),
-                "captured": ("authorized", "captured"),
-                "expired": ("authorized", "expired"),
-            }
-            if states != allowed[payment.state]:
+            recorded = lambda kind: sum(event["amount"] for event in events if event["kind"] == kind)
+            if recorded("captured") != payment.captured or recorded("refunded") != payment.refunded:
+                raise Invalid(f"reference {name}: movement aggregate differs from events")
+            kinds = [e["kind"] for e in events]
+            if kinds == ["declined"]:
+                state = "declined"
+            elif kinds == ["authorized", "expired"]:
+                state = "expired"
+            elif kinds[:1] != ["authorized"] or kinds[1:] != sorted(kinds[1:]) or any(
+                    kind not in {"captured", "refunded"} for kind in kinds[1:]):
                 raise Invalid(f"reference {name}: invalid event progression")
+            elif payment.refunded:
+                if payment.captured != payment.authorized:
+                    raise Invalid(f"reference {name}: refund before full capture")
+                state = "refunded" if payment.refunded == payment.captured else "partially_refunded"
+            elif payment.captured:
+                state = "captured" if payment.captured == payment.authorized else "partially_captured"
+            else:
+                state = "authorized"
+            if state != payment.state:
+                raise Invalid(f"reference {name}: state contradicts movements")
 
     def step(self, cmd):
         result = self.write(cmd) if cmd["op"] in WRITES else self.read(cmd)
@@ -117,18 +149,19 @@ class Ledger:
         return {"step": cmd["step"], **result}
 
 
-def run(commands):
-    validate_commands(commands)
-    ledger = Ledger()
+def run(commands, stage="baseline", policy=None, policy_probe=None):
+    ledger = Ledger(stage, policy, policy_probe)
+    validate_commands(commands, stage)
     return [ledger.step(cmd) for cmd in commands]
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("input", type=Path, help="baseline command JSONL")
+    parser.add_argument("input", type=Path, help="command JSONL")
+    configuration_flags(parser)
     args = parser.parse_args(argv)
     try:
-        for response in run(list(read_jsonl(args.input))):
+        for response in run(list(read_jsonl(args.input)), args.stage, args.policy):
             dump(response)
         return 0
     except (Invalid, OSError, UnicodeError) as exc:

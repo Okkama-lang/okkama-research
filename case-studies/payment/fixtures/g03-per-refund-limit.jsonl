@@ -1,0 +1,11 @@
+{"in":{"step":"g03-01","op":"authorize","payment":"pay","key":"a","at":1,"amount":100,"approved":true},"out":{"step":"g03-01","payment":"pay","result":"authorized"}}
+{"in":{"step":"g03-02","op":"capture","payment":"pay","key":"b","at":2,"amount":100},"out":{"step":"g03-02","payment":"pay","result":"captured","amount":100}}
+{"in":{"step":"g03-03","op":"refund","payment":"pay","key":"over","at":3,"amount":101},"out":{"step":"g03-03","error":"exceeds_remaining"}}
+{"in":{"step":"g03-04","op":"refund","payment":"pay","key":"zero","at":3,"amount":0},"out":{"step":"g03-04","error":"invalid_amount"}}
+{"in":{"step":"g03-05","op":"refund","payment":"pay","key":"deny","at":4,"amount":31},"out":{"step":"g03-05","error":"policy_denied"}}
+{"in":{"step":"g03-06","op":"refund","payment":"pay","key":"deny","at":4,"amount":31},"out":{"step":"g03-06","error":"policy_denied"}}
+{"in":{"step":"g03-07","op":"refund","payment":"pay","key":"edge","at":4,"amount":30},"out":{"step":"g03-07","payment":"pay","result":"refunded","amount":30}}
+{"in":{"step":"g03-08","op":"refund","payment":"pay","key":"edge","at":5,"amount":30},"out":{"step":"g03-08","error":"key_conflict"}}
+{"in":{"step":"g03-09","op":"refund","payment":"pay","key":"edge","at":4,"amount":30},"out":{"step":"g03-09","payment":"pay","result":"refunded","amount":30}}
+{"in":{"step":"g03-10","op":"summary","payment":"pay"},"out":{"step":"g03-10","summary":{"payment":"pay","state":"partially_refunded","authorized":100,"captured":100,"refunded":30}}}
+{"in":{"step":"g03-11","op":"timeline","payment":"pay"},"out":{"step":"g03-11","timeline":[{"key":"a","kind":"authorized","at":1,"amount":100},{"key":"b","kind":"captured","at":2,"amount":100},{"key":"edge","kind":"refunded","at":4,"amount":30}]}}

@@ -1,0 +1,15 @@
+{"in":{"step":"g02-01","op":"authorize","payment":"pay","key":"a","at":2,"amount":100,"approved":true},"out":{"step":"g02-01","payment":"pay","result":"authorized"}}
+{"in":{"step":"g02-02","op":"capture","payment":"pay","key":"x","at":1,"amount":40},"out":{"step":"g02-02","payment":"pay","result":"captured","amount":40}}
+{"in":{"step":"g02-03","op":"summary","payment":"pay"},"out":{"step":"g02-03","summary":{"payment":"pay","state":"partially_captured","authorized":100,"captured":40,"refunded":0}}}
+{"in":{"step":"g02-04","op":"expire","payment":"pay","key":"expires","at":2},"out":{"step":"g02-04","error":"invalid_state"}}
+{"in":{"step":"g02-05","op":"capture","payment":"pay","key":"y","at":2,"amount":59},"out":{"step":"g02-05","payment":"pay","result":"captured","amount":59}}
+{"in":{"step":"g02-06","op":"summary","payment":"pay"},"out":{"step":"g02-06","summary":{"payment":"pay","state":"partially_captured","authorized":100,"captured":99,"refunded":0}}}
+{"in":{"step":"g02-07","op":"refund","payment":"pay","key":"early","at":2,"amount":1},"out":{"step":"g02-07","error":"invalid_state"}}
+{"in":{"step":"g02-08","op":"capture","payment":"pay","key":"z","at":2,"amount":1},"out":{"step":"g02-08","payment":"pay","result":"captured","amount":1}}
+{"in":{"step":"g02-09","op":"summary","payment":"pay"},"out":{"step":"g02-09","summary":{"payment":"pay","state":"captured","authorized":100,"captured":100,"refunded":0}}}
+{"in":{"step":"g02-10","op":"refund","payment":"pay","key":"early","at":2,"amount":1},"out":{"step":"g02-10","error":"invalid_state"}}
+{"in":{"step":"g02-11","op":"refund","payment":"pay","key":"full","at":3,"amount":100},"out":{"step":"g02-11","payment":"pay","result":"refunded","amount":100}}
+{"in":{"step":"g02-12","op":"refund","payment":"pay","key":"full","at":3,"amount":100},"out":{"step":"g02-12","payment":"pay","result":"refunded","amount":100}}
+{"in":{"step":"g02-13","op":"refund","payment":"pay","key":"again","at":3,"amount":0},"out":{"step":"g02-13","error":"invalid_state"}}
+{"in":{"step":"g02-14","op":"summary","payment":"pay"},"out":{"step":"g02-14","summary":{"payment":"pay","state":"refunded","authorized":100,"captured":100,"refunded":100}}}
+{"in":{"step":"g02-15","op":"timeline","payment":"pay"},"out":{"step":"g02-15","timeline":[{"key":"x","kind":"captured","at":1,"amount":40},{"key":"a","kind":"authorized","at":2,"amount":100},{"key":"y","kind":"captured","at":2,"amount":59},{"key":"z","kind":"captured","at":2,"amount":1},{"key":"full","kind":"refunded","at":3,"amount":100}]}}

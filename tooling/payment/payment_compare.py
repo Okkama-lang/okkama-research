@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compare baseline payment JSONL output with hand-authored calibration fixtures."""
+"""Compare payment JSONL output with hand-authored calibration fixtures."""
 import argparse
 import json
 from pathlib import Path
@@ -29,6 +29,10 @@ RESULTS = {
     "expire": {"expired"},
 }
 STATES = {"authorized", "declined", "captured", "expired"}
+EVOLVED_STATES = STATES | {"partially_captured", "partially_refunded", "refunded"}
+STAGES = ("baseline", "delta1", "delta3")
+POLICIES = ("allow-eligible", "per-refund-limit")
+REFUND = {"payment", "key", "at", "amount"}
 ERRORS = {
     "already_exists", "unknown_payment", "key_conflict", "invalid_state",
     "invalid_amount", "exceeds_remaining", "partial_not_supported",
@@ -84,15 +88,29 @@ def integer(value, low, high, where):
             f"{where}: expected an integer in [{low}, {high}]")
 
 
-def validate_input(command, where):
+def validate_configuration(stage, policy=None):
+    token(stage, STAGES, "stage")
+    if stage == "delta3":
+        token(policy, POLICIES, "delta3 policy (explicitly required)")
+    else:
+        require(policy is None, f"{stage}: policy is not selectable")
+
+
+def configuration_flags(parser):
+    parser.add_argument("--stage", choices=STAGES, default="baseline")
+    parser.add_argument("--policy", choices=POLICIES)
+
+
+def validate_input(command, where, stage="baseline"):
     require(isinstance(command, dict), f"{where}: expected an object")
     op = command.get("op")
-    token(op, INPUTS, where + ".op")
-    fields(command, INPUTS[op] | {"step", "op"}, where)
+    inputs = INPUTS if stage == "baseline" else {**INPUTS, "refund": REFUND}
+    token(op, inputs, where + ".op")
+    fields(command, inputs[op] | {"step", "op"}, where)
     for name in ("step", "payment", "key"):
         if name in command:
             ident(command[name], f"{where}.{name}")
-    if op in WRITES:
+    if op in WRITES or op == "refund":
         integer(command["at"], 0, N, where + ".at")
     if "amount" in command:
         integer(command["amount"], -N, N, where + ".amount")
@@ -100,93 +118,101 @@ def validate_input(command, where):
         require(type(command["approved"]) is bool, f"{where}.approved: expected a boolean")
 
 
-def validate_commands(commands):
+def validate_commands(commands, stage="baseline"):
     seen = set()
     for index, command in enumerate(commands, 1):
         where = f"input row {index}"
-        validate_input(command, where)
+        validate_input(command, where, stage)
         step = command["step"]
         require(step not in seen, f"{where}: duplicate step {step!r}")
         seen.add(step)
 
 
-def validate_summary(value, where):
+def validate_summary(value, where, stage):
     fields(value, {"payment", "state", "authorized", "captured", "refunded"}, where)
     ident(value["payment"], where + ".payment")
-    token(value["state"], STATES, where + ".state")
+    token(value["state"], STATES if stage == "baseline" else EVOLVED_STATES, where + ".state")
     for name in ("authorized", "captured", "refunded"):
         integer(value[name], 0, N, f"{where}.{name}")
     require(0 <= value["refunded"] <= value["captured"] <= value["authorized"],
             f"{where}: monetary invariant violated")
 
 
-def validate_event(value, where):
+def validate_event(value, where, stage):
     fields(value, {"key", "kind", "at", "amount"}, where)
     ident(value["key"], where + ".key")
-    token(value["kind"], STATES, where + ".kind")
+    token(value["kind"], STATES if stage == "baseline" else STATES | {"refunded"}, where + ".kind")
     integer(value["at"], 0, N, where + ".at")
     integer(value["amount"], 0, N, where + ".amount")
 
 
-def indexed_summaries(items, where):
+def indexed_summaries(items, where, stage):
     require(isinstance(items, list), f"{where}: expected an array")
     index = {}
     for i, item in enumerate(items):
-        validate_summary(item, f"{where}[{i}]")
+        validate_summary(item, f"{where}[{i}]", stage)
         payment = item["payment"]
         require(payment not in index, f"{where}: duplicate payment {payment!r}")
         index[payment] = item
     return index
 
 
-def normalized_response(response, command, where):
+def normalized_response(response, command, where, stage="baseline", policy=None):
     require(isinstance(response, dict), f"{where}: expected an object")
     require(response.get("step") == command["step"], f"{where}: expected step {command['step']!r}")
     op = command["op"]
+    writes = op in WRITES or op == "refund"
     if "error" in response:
         fields(response, {"step", "error"}, where)
-        allowed = ERRORS if op in WRITES else {"unknown_payment"} if op != "summaries" else set()
+        allowed = ERRORS if writes else {"unknown_payment"} if op != "summaries" else set()
+        if stage != "baseline":
+            allowed = allowed - {"partial_not_supported"}
+        if op == "refund" and policy == "per-refund-limit":
+            allowed = allowed | {"policy_denied"}
         token(response["error"], allowed, where + ".error")
-    elif op in WRITES:
-        keys = {"step", "payment", "result"} | ({"amount"} if op == "capture" else set())
+    elif writes:
+        amount_op = op in {"capture", "refund"}
+        keys = {"step", "payment", "result"} | ({"amount"} if amount_op else set())
         fields(response, keys, where)
         require(response["payment"] == command["payment"], f"{where}: payment differs from input")
-        token(response["result"], RESULTS[op], where + ".result")
-        if op == "capture":
+        token(response["result"], {"refunded"} if op == "refund" else RESULTS[op], where + ".result")
+        if amount_op:
             integer(response["amount"], 1, N, where + ".amount")
     else:
         fields(response, {"step", op}, where)
         value = response[op]
         if op == "summary":
-            validate_summary(value, where + ".summary")
+            validate_summary(value, where + ".summary", stage)
             require(value["payment"] == command["payment"], f"{where}: payment differs from input")
         elif op == "timeline":
             require(isinstance(value, list), f"{where}.timeline: expected an array")
             for i, event in enumerate(value):
-                validate_event(event, f"{where}.timeline[{i}]")
+                validate_event(event, f"{where}.timeline[{i}]", stage)
         else:
-            return {**response, op: indexed_summaries(value, where + "." + op)}
+            return {**response, op: indexed_summaries(value, where + "." + op, stage)}
     return response
 
 
-def fixtures(path):
+def fixtures(path, stage="baseline", policy=None):
+    validate_configuration(stage, policy)
     rows = list(read_jsonl(path))
     require(rows, "fixture is empty")
     for i, row in enumerate(rows, 1):
         fields(row, {"in", "out"}, f"fixture row {i}")
-    validate_commands([row["in"] for row in rows])
+    validate_commands([row["in"] for row in rows], stage)
     for i, row in enumerate(rows, 1):
-        normalized_response(row["out"], row["in"], f"fixture row {i} output")
+        normalized_response(row["out"], row["in"], f"fixture row {i} output", stage, policy)
     return rows
 
 
-def compare(rows, actual):
+def compare(rows, actual, stage="baseline", policy=None):
+    validate_configuration(stage, policy)
     require(len(actual) == len(rows),
             f"candidate row count: expected {len(rows)}, got {len(actual)}")
     for i, (row, got) in enumerate(zip(rows, actual), 1):
         command = row["in"]
-        want = normalized_response(row["out"], command, f"fixture row {i} output")
-        got = normalized_response(got, command, f"candidate row {i} ({command['step']})")
+        want = normalized_response(row["out"], command, f"fixture row {i} output", stage, policy)
+        got = normalized_response(got, command, f"candidate row {i} ({command['step']})", stage, policy)
         if want != got:
             raise Mismatch(f"step {command['step']}: expected {want!r}, got {got!r}")
 
@@ -201,20 +227,22 @@ def main(argv=None):
     sub = parser.add_subparsers(dest="action", required=True)
     extract = sub.add_parser("input", help="extract input JSONL from paired fixtures")
     extract.add_argument("fixture", type=Path)
+    configuration_flags(extract)
     check = sub.add_parser("compare", help="validate saved stdout from a candidate")
     check.add_argument("fixture", type=Path)
     check.add_argument("actual", type=Path)
+    configuration_flags(check)
     check.add_argument("--candidate-exit", type=int, required=True,
                        help="saved candidate process exit status; nonzero is not a pass")
     args = parser.parse_args(argv)
     try:
-        rows = fixtures(args.fixture)
+        rows = fixtures(args.fixture, args.stage, args.policy)
         if args.action == "input":
             for row in rows:
                 dump(row["in"])
         else:
             require(args.candidate_exit == 0, f"candidate exited with status {args.candidate_exit}")
-            compare(rows, list(read_jsonl(args.actual)))
+            compare(rows, list(read_jsonl(args.actual)), args.stage, args.policy)
             print(f"PASS: {len(rows)} response(s)")
         return 0
     except (Invalid, OSError, UnicodeError) as exc:

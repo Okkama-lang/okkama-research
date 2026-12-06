@@ -1,8 +1,8 @@
-# Payment baseline tooling — calibration only
+# Payment protocol tooling — calibration only
 
 Dependency-free Python 3.8+. These scripts exercise the baseline draft against the
-hand-derived G01 fixture. They do not implement Δ1/Δ3, any of the five candidate
-languages, or the scored harness. No benchmarks or research conclusions.
+hand-derived G01 fixture. They also exercise Δ1 (partial operations) and Δ3 (policy substitution) via G02/G03.
+They do not implement any of the five candidate languages or the scored harness. No benchmarks or research conclusions.
 
 From the repository root:
 
@@ -23,9 +23,17 @@ and expects the harness to report timeouts as a nonzero exit. Externally malform
 inputs fail envelope validation before invoking a candidate. A valid domain error is
 JSONL output, not a process failure.
 
+Baseline is the default, and Δ2 reuses it. Add `--stage delta1` to all three
+commands to use `g02-delta1.jsonl`. For G03 use
+`--stage delta3 --policy per-refund-limit` with `g03-per-refund-limit.jsonl`, or
+`--stage delta3 --policy allow-eligible` with `g03-allow-eligible.jsonl`.
+These two G03 files have identical input traces and intentionally distinct
+expectations. Δ3 requires explicit policy selection; the other stages reject it.
+The only internal policy observation is a test callback, never a JSONL field.
+
 The reference shares transport validation/serialization with the comparator but
 takes only commands, not fixture expectations. It uses its own transition and replay
-tables. G01 is an authored calibration control, not held-out evidence. Only the
+tables. G01–G03 are authored calibration controls, not held-out evidence. Only the
 `summaries` array is an unordered set (duplicate payment IDs fail). The reference
 intentionally emits that array in insertion order, which differs from G01. State
 checks in the reference run after each command; external intermediate observations

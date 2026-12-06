@@ -1,5 +1,6 @@
 """Hand-golden calibration and deliberately wrong output controls."""
 from copy import deepcopy
+from itertools import product
 import json
 from pathlib import Path
 import subprocess
@@ -167,6 +168,102 @@ class Reference(unittest.TestCase):
         self.assertEqual(oracle.run([{**cmd, "amount": 10**9, "at": 10**9}]),
                          [{"step": "a", "payment": "p", "result": "authorized"}])
 
+
+
+class Evolved(unittest.TestCase):
+    def test_g02_g03_all_configurations_and_policy_spy(self):
+        variants = [
+            ("g02-delta1.jsonl", "delta1", None, [100]),
+            ("g03-per-refund-limit.jsonl", "delta3", "per-refund-limit", [31, 30]),
+            ("g03-allow-eligible.jsonl", "delta3", "allow-eligible", [31, 30]),
+        ]
+        traces = []
+        for filename, stage, policy, expected_calls in variants:
+            with self.subTest(filename=filename):
+                rows = check.fixtures(G01.with_name(filename), stage, policy)
+                commands = [row["in"] for row in rows]
+                calls = []
+                actual = oracle.run(commands, stage, policy, calls.append)
+                check.compare(rows, actual, stage, policy)
+                self.assertEqual(calls, expected_calls)
+                traces.append(commands)
+        self.assertEqual(traces[1], traces[2])
+
+    def test_configuration_is_explicit_and_baseline_has_no_refunds(self):
+        path = G01.with_name("g03-per-refund-limit.jsonl")
+        for stage, policy in (("delta3", None), ("baseline", "allow-eligible"),
+                              ("delta1", "per-refund-limit"), ("wrong", None),
+                              ("delta3", "allow-eligible")):
+            with self.subTest(stage=stage, policy=policy), self.assertRaises(check.Invalid):
+                check.fixtures(path, stage, policy)
+        with self.assertRaisesRegex(check.Invalid, "invalid value 'refund'"):
+            check.fixtures(path)
+
+    def test_evolved_cli_end_to_end(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            temp = Path(tmp)
+            for name, flags in [
+                ("g02-delta1.jsonl", ("--stage", "delta1")),
+                ("g03-per-refund-limit.jsonl", ("--stage", "delta3", "--policy", "per-refund-limit")),
+                ("g03-allow-eligible.jsonl", ("--stage", "delta3", "--policy", "allow-eligible")),
+            ]:
+                with self.subTest(name=name):
+                    fixture = G01.with_name(name)
+                    extraction = invoke("payment_compare.py", "input", fixture, *flags)
+                    self.assertEqual(extraction.returncode, 0, extraction.stderr)
+                    (temp / "input").write_text(extraction.stdout, encoding="utf8")
+                    reference = invoke("payment_oracle.py", temp / "input", *flags)
+                    self.assertEqual(reference.returncode, 0, reference.stderr)
+                    (temp / "output").write_text(reference.stdout, encoding="utf8")
+                    comparator = invoke("payment_compare.py", "compare", fixture, temp / "output",
+                                        "--candidate-exit", reference.returncode, *flags)
+                    self.assertEqual(comparator.returncode, 0, comparator.stderr)
+
+    def test_bounded_normal_sequences_match_separate_totals_and_posting_checks(self):
+        # Enumerate 216 short sequences; each write is followed by its exact retry.
+        # Derive the outcome from an independent arithmetic model, not the reference stages.
+        choices = list(product(("capture", "refund"), (0, 1, 2)))
+        for actions in product(choices, repeat=3):
+            with self.subTest(actions=actions):
+                ops = [dict(step="auth", op="authorize", payment="p", key="start",
+                            at=3, amount=2, approved=True)]
+                expectations = []
+                captured = refunded = 0
+                for i, (op, amount) in enumerate(actions):
+                    step = f"write-{i}"
+                    attrs = dict(op=op, payment="p", key=step, at=2 - i, amount=amount)
+                    ops.extend([dict(step=step, **attrs), dict(step=f"retry-{i}", **attrs),
+                                dict(step=f"view-{i}", op="summary", payment="p"),
+                                dict(step=f"events-{i}", op="timeline", payment="p")])
+                    if (op == "capture" and captured == 2) or (
+                            op == "refund" and (captured != 2 or refunded == 2)):
+                        error = "invalid_state"
+                    elif not amount:
+                        error = "invalid_amount"
+                    elif amount > (2 - captured if op == "capture" else 2 - refunded):
+                        error = "exceeds_remaining"
+                    else:
+                        error = None
+                        if op == "capture":
+                            captured += amount
+                        else:
+                            refunded += amount
+                    expectations.append((error, captured, refunded))
+                results = oracle.run(ops, "delta1")
+                posted = {"start"}
+                for i, (error, want_capture, want_refund) in enumerate(expectations):
+                    write, replay, summary, timeline = results[1 + 4*i : 5 + 4*i]
+                    self.assertEqual(write.get("error"), error)
+                    self.assertEqual(replay, {**write, "step": f"retry-{i}"})
+                    if error is None:
+                        posted.add(f"write-{i}")
+                    self.assertEqual(len(timeline["timeline"]), len(posted))
+                    self.assertEqual({event["key"] for event in timeline["timeline"]}, posted)
+                    ordering = [(e["at"], e["key"]) for e in timeline["timeline"]]
+                    self.assertEqual(ordering, sorted(ordering))
+                    view = summary["summary"]
+                    self.assertEqual((view["authorized"], view["captured"], view["refunded"]),
+                                     (2, want_capture, want_refund))
 
 if __name__ == "__main__":
     unittest.main()
