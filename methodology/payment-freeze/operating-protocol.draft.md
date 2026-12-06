@@ -11,7 +11,9 @@ Do not create a third prototype. Adopt either one real reviewed lane or stop.
    ASCII order: H2 `h2-01`…`h2-06`, then H3 `h3-01`…`h3-03`.
    Confirm inventory equality to the frozen packet commitments in the
    authorized roles only; don't replace IDs from a mismatch. All nine slots
-   appear in the report. No reserve, replacements, or padding. Leakage or
+   appear in the report. Once adopted at F0, this fixed-slot rule supersedes
+   the historical reserve option in the preregistration. No reserves,
+   replacements, or padding. Leakage or
    predeclared invalidity leaves the affected slot unmeasured with a reason,
    not silently removed/replaced; after inspection changes are exploratory
    or require a new independently registered freeze. Case, not arm/engine
@@ -42,7 +44,14 @@ Do not create a third prototype. Adopt either one real reviewed lane or stop.
    equal, untimed reviewed remediation opportunity only: snapshot the
    untouched original attempt first, record each semantic client/API and
    composition edit separately, accept a legal alternate producer-only
-   route if found. If either initial refactor neither implements the
+   route if found. Prefer the descriptive outcome “producer-only route found
+   or not found under the reviewed opportunity.” Claim that a client edit was
+   necessary only if a separate type/contract argument establishes that claim;
+   an asymmetric attempt is not enough. Preserve each arm's own typed surface:
+   caps expose `@Movement` plus its observation; projections expose
+   `@MovementObservation`. The matched boundary is logical observation, not
+   identical types, identity, or retention across commands. If either initial
+   refactor neither implements the
    prescribed change nor can preserve an observable contract, record it as
    incomplete/unresolved, never no-edit parity. No scope expansion based on
    primary results; improved post-release patches are exploratory unless
@@ -50,12 +59,14 @@ Do not create a third prototype. Adopt either one real reviewed lane or stop.
 4. **Exact normalization and eligibility.** Lock public comparator and
    per-stream typed schema (wire, typed observer, action markers, compiler
    reasons) and map semantic labels to exact wire spellings *before
-   reveal*. Require strict UTF-8/JSON, no duplicate keys/IDs, exact type,
-   required fields/step/record count; object key order/insignificant
-   whitespace only may be ignored. Membership is the sole unordered
-   keyed set (unique IDs and exact values); event sequences, timeline
-   (timestamp then ASCII key), per-source ordering and marker counts
-   remain exact. Capture raw streams, exit status, commands and input
+   reveal*. Require strict UTF-8/JSON, no duplicate JSON object keys,
+   exact types and required fields, prescribed step and record counts, and
+   unique step identifiers where the schema prescribes them. Repeated
+   idempotency keys are allowed by the domain and must not be deduplicated.
+   Ignore object key order and insignificant JSON whitespace. The only
+   unordered response array is `summaries`, keyed by unique `payment` IDs;
+   values must otherwise match exactly. Event sequences, timeline (timestamp
+   then ASCII key), per-source ordering, and marker counts remain exact. Capture raw streams, exit status, commands and input
    digests; never use stderr as a domain event or infer unknown output.
    Reviewer records exact diagnostic operation span and reason class
    (not brittle wording); warnings and configured denials separate.

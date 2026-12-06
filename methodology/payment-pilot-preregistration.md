@@ -74,9 +74,13 @@ frequencies, developer comprehension or maintainability.
    Freeze exact caller/representation patches, owners and deviations at F1
    before opening evaluator-only checks, answers or reason rubric. Do not
    collect a primary developer time metric. Execute exact frozen commands
-   and keep the first outcomes. No substitutions except a previously
-   committed reserve. Permit at most one documented rerun of an otherwise
-   unchanged, diagnosed infrastructure failure and preserve both attempts.
+   and keep the first outcomes. In the fixed-slot operational lane, once
+   formally adopted and bound at F0, there are exactly nine planned slots
+   (six H2, three H3); this supersedes the earlier reserve option. No reserves,
+   substitutions, or dropped slots: retain each disposition and its reason,
+   including unmeasured cases. An unchanged and documented rerun, at most
+   once for diagnosed infrastructure failure, repeats the same slot and
+   retains both attempts; it is not a substitution.
 4. **Review and disclose.** Assign the reason classification while blind to
    the desired result where possible; language and compiler are inherently
    visible, so document the limits. Review paired diffs and reproduce outside
