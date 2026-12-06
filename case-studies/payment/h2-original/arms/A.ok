@@ -1,0 +1,60 @@
+module f0_scaffold;
+
+object Payment {
+    has status is Phase;
+    has authorized, captured, events is int;
+
+    Payment(status is Phase, authorized is int, captured is int, events is int) {
+        self.status = status;
+        self.authorized = authorized;
+        self.captured = captured;
+        self.events = events;
+    }
+
+    cap Summary {
+        state is Phase {
+            status;
+        }
+
+        amount is int {
+            captured;
+        }
+
+        authorized is int {
+            authorized;
+        }
+
+        refunded is int {
+            0;
+        }
+
+        events is int {
+            events;
+        }
+    }
+
+    capture(amount is int, label is string, recorder is DispatchRecorder) is Payment {
+        recorder.entered(label);
+        confirm status == Phase.authorized else throw CaptureError.invalid_state;
+        confirm amount > 0 else throw CaptureError.invalid_amount;
+        confirm amount <= authorized else throw CaptureError.exceeds_remaining;
+        confirm amount == authorized else throw CaptureError.partial_not_supported;
+        Payment(
+            status: Phase.captured,
+            authorized: authorized,
+            captured: amount,
+            events: events + 1
+        );
+    }
+
+    expire(label is string, recorder is DispatchRecorder) is Payment {
+        recorder.entered(label);
+        confirm status == Phase.authorized else throw CaptureError.invalid_state;
+        Payment(
+            status: Phase.expired,
+            authorized: authorized,
+            captured: captured,
+            events: events + 1
+        );
+    }
+}

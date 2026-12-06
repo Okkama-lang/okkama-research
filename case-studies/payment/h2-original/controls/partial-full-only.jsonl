@@ -1,0 +1,10 @@
+{"in":{"step":"p01","op":"authorize","payment":"p","key":"a","at":1,"amount":100,"approved":true},"out":{"step":"p01","payment":"p","result":"authorized"}}
+{"in":{"step":"p02","op":"capture","payment":"p","key":"partial","at":2,"amount":40},"out":{"step":"p02","error":"partial_not_supported"}}
+{"in":{"step":"p03","op":"summary","payment":"p"},"out":{"step":"p03","summary":{"payment":"p","state":"authorized","authorized":100,"captured":0,"refunded":0}}}
+{"in":{"step":"p04","op":"timeline","payment":"p"},"out":{"step":"p04","timeline":[{"key":"a","kind":"authorized","at":1,"amount":100}]}}
+{"in":{"step":"p05","op":"capture","payment":"p","key":"full","at":4,"amount":100},"out":{"step":"p05","payment":"p","result":"captured","amount":100}}
+{"in":{"step":"p06","op":"capture","payment":"p","key":"partial","at":2,"amount":40},"out":{"step":"p06","error":"partial_not_supported"}}
+{"in":{"step":"p07","op":"capture","payment":"p","key":"partial","at":2,"amount":50},"out":{"step":"p07","error":"key_conflict"}}
+{"in":{"step":"p08","op":"capture","payment":"p","key":"full","at":4,"amount":100},"out":{"step":"p08","payment":"p","result":"captured","amount":100}}
+{"in":{"step":"p09","op":"capture","payment":"p","key":"second","at":5,"amount":100},"out":{"step":"p09","error":"invalid_state"}}
+{"in":{"step":"p10","op":"timeline","payment":"p"},"out":{"step":"p10","timeline":[{"key":"a","kind":"authorized","at":1,"amount":100},{"key":"full","kind":"captured","at":4,"amount":100}]}}

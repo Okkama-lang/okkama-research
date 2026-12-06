@@ -1,0 +1,8 @@
+dispatch first
+current captured amount=100 events=2
+historical authorized amount=0 events=1
+outcome delivered captured amount=100 events=2
+current authorized amount=0 events=1
+dispatch second
+outcome refused invalid_amount
+current authorized amount=0 events=1

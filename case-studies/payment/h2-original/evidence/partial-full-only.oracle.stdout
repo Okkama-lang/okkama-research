@@ -1,0 +1,10 @@
+{"step":"p01","payment":"p","result":"authorized"}
+{"step":"p02","error":"partial_not_supported"}
+{"step":"p03","summary":{"payment":"p","state":"authorized","authorized":100,"captured":0,"refunded":0}}
+{"step":"p04","timeline":[{"key":"a","kind":"authorized","at":1,"amount":100}]}
+{"step":"p05","payment":"p","result":"captured","amount":100}
+{"step":"p06","error":"partial_not_supported"}
+{"step":"p07","error":"key_conflict"}
+{"step":"p08","payment":"p","result":"captured","amount":100}
+{"step":"p09","error":"invalid_state"}
+{"step":"p10","timeline":[{"key":"a","kind":"authorized","at":1,"amount":100},{"key":"full","kind":"captured","at":4,"amount":100}]}

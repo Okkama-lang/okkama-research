@@ -1,0 +1,9 @@
+historical state=declined authorized=0 captured=0 refunded=0 events=1
+dispatch partial
+outcome refused partial_not_supported
+current state=authorized authorized=100 captured=0 refunded=0 events=1
+dispatch full
+outcome delivered state=captured authorized=100 captured=100 refunded=0 events=2
+historical state=authorized authorized=100 captured=0 refunded=0 events=1
+dispatch independent-expiry
+current state=expired authorized=100 captured=0 refunded=0 events=2

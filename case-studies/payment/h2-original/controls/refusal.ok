@@ -1,0 +1,32 @@
+module f0_scaffold;
+
+main() is int {
+    let source = Fixture().reset();
+    let recorder = DispatchRecorder();
+    let observer = ExactObserver();
+    let history is HistoricalReading = observer;
+    let current is CurrentReading = observer;
+    let outcome is OutcomeReading = observer;
+    let transport is Transport<Payment> = Transport();
+
+    let declined = Payment(status: Phase.declined, authorized: 0, captured: 0, events: 1);
+    history.historical(declined);
+    try {
+        let unexpected = transport.plain(source.capture(40, "partial", recorder));
+        current.current(unexpected);
+        panic "partial capture succeeded in a full-only candidate";
+    }
+    catch CaptureError.partial_not_supported {
+        let refused is Outcome<Payment> = Outcome.refused("partial_not_supported");
+        outcome.outcome(transport.outcome(refused));
+    };
+
+    current.current(source);
+    let next_value = transport.plain(source.capture(100, "full", recorder));
+    let delivered is Outcome<Payment> = Outcome.delivered(next_value);
+    outcome.outcome(transport.outcome(delivered));
+    history.historical(source);
+    let expired = transport.plain(source.expire("independent-expiry", recorder));
+    current.current(expired);
+    0;
+}

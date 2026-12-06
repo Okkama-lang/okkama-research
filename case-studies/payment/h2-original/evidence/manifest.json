@@ -1,0 +1,177 @@
+{
+  "archive_sha256_expected": "b1d3fcaadaf85dc36bd73bc78ff39e679734f57b3088e0902baf8ad4324150c2",
+  "classification": "public-calibration",
+  "commands": {
+    "qualify": [
+      "okkama fmt --check <S-or-A> scaffold.ok <caller-files>",
+      "okkama check <S-or-A> scaffold.ok <caller-files>",
+      "okkama build <S-or-A> scaffold.ok <caller-files> -o <temporary.spb>",
+      "sparrow check <temporary.spb>"
+    ],
+    "run": "SPARROW_CORE_INTERPRET=<0|1> sparrow run <temporary.spb>",
+    "typed_check": "compare exact stdout bytes to controls/<control>.expected",
+    "wire_check": "python3 controls/payment_compare.py compare controls/<fixture>.jsonl <stdout> --stage baseline --candidate-exit <exit>",
+    "wire_input": "python3 controls/payment_compare.py input controls/<fixture>.jsonl --stage baseline"
+  },
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python": "3.12.16",
+  "runs": [
+    {
+      "arm": "S",
+      "case": "g01-baseline",
+      "engine": "JIT",
+      "exit": 0,
+      "passed": true,
+      "stdout_sha256": "cc0c391bb9b888ca9c5cdb971bf68e23f96da67e06e2b5d58cdfb0a776124e8e"
+    },
+    {
+      "arm": "S",
+      "case": "g01-baseline",
+      "engine": "interpreter",
+      "exit": 0,
+      "passed": true,
+      "stdout_sha256": "cc0c391bb9b888ca9c5cdb971bf68e23f96da67e06e2b5d58cdfb0a776124e8e"
+    },
+    {
+      "arm": "S",
+      "case": "partial-full-only",
+      "engine": "JIT",
+      "exit": 0,
+      "passed": true,
+      "stdout_sha256": "77c0b3686b501a6ea69b01f20527ca82e6da846c8f9dda26619763d5ac601903"
+    },
+    {
+      "arm": "S",
+      "case": "partial-full-only",
+      "engine": "interpreter",
+      "exit": 0,
+      "passed": true,
+      "stdout_sha256": "77c0b3686b501a6ea69b01f20527ca82e6da846c8f9dda26619763d5ac601903"
+    },
+    {
+      "arm": "S",
+      "case": "smoke",
+      "engine": "JIT",
+      "exit": 0,
+      "passed": true,
+      "stdout_sha256": "a320d3943d72736815cac2f20b30a524dc4103c6b75727f701ae55e4e9073492"
+    },
+    {
+      "arm": "S",
+      "case": "smoke",
+      "engine": "interpreter",
+      "exit": 0,
+      "passed": true,
+      "stdout_sha256": "a320d3943d72736815cac2f20b30a524dc4103c6b75727f701ae55e4e9073492"
+    },
+    {
+      "arm": "S",
+      "case": "refusal",
+      "engine": "JIT",
+      "exit": 0,
+      "passed": true,
+      "stdout_sha256": "65c5d2bc184d538619a0f5544d25022c1adcd6e4dd733b4bf5cb622bb7dabb97"
+    },
+    {
+      "arm": "S",
+      "case": "refusal",
+      "engine": "interpreter",
+      "exit": 0,
+      "passed": true,
+      "stdout_sha256": "65c5d2bc184d538619a0f5544d25022c1adcd6e4dd733b4bf5cb622bb7dabb97"
+    },
+    {
+      "arm": "A",
+      "case": "g01-baseline",
+      "engine": "JIT",
+      "exit": 0,
+      "passed": true,
+      "stdout_sha256": "cc0c391bb9b888ca9c5cdb971bf68e23f96da67e06e2b5d58cdfb0a776124e8e"
+    },
+    {
+      "arm": "A",
+      "case": "g01-baseline",
+      "engine": "interpreter",
+      "exit": 0,
+      "passed": true,
+      "stdout_sha256": "cc0c391bb9b888ca9c5cdb971bf68e23f96da67e06e2b5d58cdfb0a776124e8e"
+    },
+    {
+      "arm": "A",
+      "case": "partial-full-only",
+      "engine": "JIT",
+      "exit": 0,
+      "passed": true,
+      "stdout_sha256": "77c0b3686b501a6ea69b01f20527ca82e6da846c8f9dda26619763d5ac601903"
+    },
+    {
+      "arm": "A",
+      "case": "partial-full-only",
+      "engine": "interpreter",
+      "exit": 0,
+      "passed": true,
+      "stdout_sha256": "77c0b3686b501a6ea69b01f20527ca82e6da846c8f9dda26619763d5ac601903"
+    },
+    {
+      "arm": "A",
+      "case": "smoke",
+      "engine": "JIT",
+      "exit": 0,
+      "passed": true,
+      "stdout_sha256": "a320d3943d72736815cac2f20b30a524dc4103c6b75727f701ae55e4e9073492"
+    },
+    {
+      "arm": "A",
+      "case": "smoke",
+      "engine": "interpreter",
+      "exit": 0,
+      "passed": true,
+      "stdout_sha256": "a320d3943d72736815cac2f20b30a524dc4103c6b75727f701ae55e4e9073492"
+    },
+    {
+      "arm": "A",
+      "case": "refusal",
+      "engine": "JIT",
+      "exit": 0,
+      "passed": true,
+      "stdout_sha256": "65c5d2bc184d538619a0f5544d25022c1adcd6e4dd733b4bf5cb622bb7dabb97"
+    },
+    {
+      "arm": "A",
+      "case": "refusal",
+      "engine": "interpreter",
+      "exit": 0,
+      "passed": true,
+      "stdout_sha256": "65c5d2bc184d538619a0f5544d25022c1adcd6e4dd733b4bf5cb622bb7dabb97"
+    }
+  ],
+  "sources": {
+    "arms/A.ok": "4ae11264c6dc118ccb607fbb7d7dff9884a5d12442816e8ada0f1660279ea133",
+    "arms/S.ok": "c39d3d0a79c3e33985a0a93010293e592e9d3473180be1416a4a1d086d296b07",
+    "consumer.ok": "3acc899b2f4b4187064b20d00ebbebd0c9bdd55e3bb373cbe902501bd3e7cafb",
+    "controls/g01-baseline.jsonl": "72a4a961709c0844bccf68f1e55ba8c7d65e4726a6fb2ef1208113b83a18feb0",
+    "controls/partial-full-only.jsonl": "bc5a6a2f2f0734f883eead5b8b8d22e26b0e40ca8173cf89b9147f7b254671df",
+    "controls/payment_compare.py": "767b37f10fd1be05b2159c58e22f80b7f8545be23fc812c603006f7eaef965e1",
+    "controls/refusal.expected": "65c5d2bc184d538619a0f5544d25022c1adcd6e4dd733b4bf5cb622bb7dabb97",
+    "controls/refusal.ok": "453125daf856c8bc4419724d4417816156de74d6e7006e4a673e368a85b622b8",
+    "controls/smoke.expected": "a320d3943d72736815cac2f20b30a524dc4103c6b75727f701ae55e4e9073492",
+    "controls/smoke.ok": "0279cb89de0cc5af7c05f5559bb98c438238774dafd0678a87a31b548c36f237",
+    "exact-observer.ok": "657026899f37ccc4f459f3536261c5d1bd7afd74baa3961d635dc93fd19f50c0",
+    "jsonl/ledger.ok": "1e1e08c1fc6ec600bdfe8f78025e0f3f3dbf67574dd1211fba7bf05be7645f32",
+    "jsonl/main.ok": "798fd5dd7e6f3d069b0707f215eac73481e6ef2c7dc8df7bf2c8a8c088943a29",
+    "jsonl/wire.ok": "1998e95c6de9b4f1da8ea77e0df8f4627f3ecbfff7b2a4089cc974ff6531bc80",
+    "run.py": "9ac9a82968c668aeca04c89bb40e507a358c963cbc6e0336abe43e3d87a3a5fe",
+    "scaffold.ok": "25091b6b098c23eb162cd28f38ccc868f6f8c42684f4f1f49dbeb9df07a7874a"
+  },
+  "target": "Linux x86_64",
+  "tools": {
+    "okkama": {
+      "binary_sha256": "f1b48a7c651720b423f342d676d03a8e3ad466e6427cafe4fc5b5f62d4bae5b9",
+      "version": "okkama 0.7.4"
+    },
+    "sparrow": {
+      "binary_sha256": "4e113ccf3ca2668f04c4dd302b8f608f9f1892d8b958f14626eda962dba09006",
+      "version": "sparrow 0.7.4"
+    }
+  }
+}

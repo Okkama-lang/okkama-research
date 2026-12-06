@@ -1,0 +1,10 @@
+{"step":"p01","op":"authorize","payment":"p","key":"a","at":1,"amount":100,"approved":true}
+{"step":"p02","op":"capture","payment":"p","key":"partial","at":2,"amount":40}
+{"step":"p03","op":"summary","payment":"p"}
+{"step":"p04","op":"timeline","payment":"p"}
+{"step":"p05","op":"capture","payment":"p","key":"full","at":4,"amount":100}
+{"step":"p06","op":"capture","payment":"p","key":"partial","at":2,"amount":40}
+{"step":"p07","op":"capture","payment":"p","key":"partial","at":2,"amount":50}
+{"step":"p08","op":"capture","payment":"p","key":"full","at":4,"amount":100}
+{"step":"p09","op":"capture","payment":"p","key":"second","at":5,"amount":100}
+{"step":"p10","op":"timeline","payment":"p"}

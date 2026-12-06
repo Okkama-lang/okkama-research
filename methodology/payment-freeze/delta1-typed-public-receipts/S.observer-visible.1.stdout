@@ -1,0 +1,19 @@
+historical state=authorized authorized=100 captured=0 refunded=0 events=1
+historical state=declined authorized=0 captured=0 refunded=0 events=1
+dispatch capture-zero
+outcome refused invalid_amount
+dispatch capture-part
+current state=partially_captured authorized=100 captured=30 refunded=0 events=2
+dispatch expiry-late
+outcome refused invalid_state
+dispatch capture-rest
+outcome delivered state=captured authorized=100 captured=100 refunded=0 events=3
+dispatch refund-part
+current state=partially_refunded authorized=100 captured=100 refunded=40 events=4
+dispatch refund-excess
+outcome refused exceeds_remaining
+dispatch refund-rest
+outcome delivered state=refunded authorized=100 captured=100 refunded=100 events=5
+dispatch expiry-independent
+current state=expired authorized=100 captured=0 refunded=0 events=2
+historical state=authorized authorized=100 captured=0 refunded=0 events=1

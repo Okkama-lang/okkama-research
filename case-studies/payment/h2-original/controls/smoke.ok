@@ -1,0 +1,31 @@
+module f0_scaffold;
+
+main() is int {
+    let fixture = Fixture();
+    let recorder = DispatchRecorder();
+    let wire is Transport<Payment> = Transport();
+    let scalar is Transport<int> = Transport();
+    confirm scalar.plain(7) == 7 else panic "scalar transport changed value";
+    let view = Consumer();
+
+    let old = fixture.reset();
+    let next_value = wire.plain(old.capture(100, "first", recorder));
+    view.current(next_value);
+    view.historical(old);
+    let accepted is Outcome<Payment> = Outcome.delivered(next_value);
+    view.outcome(wire.outcome(accepted));
+
+    let again = fixture.reset();
+    view.current(again);
+    try {
+        let impossible = again.capture(0, "second", recorder);
+        let accepted_again is Outcome<Payment> = Outcome.delivered(impossible);
+        view.outcome(wire.outcome(accepted_again));
+    }
+    catch CaptureError.invalid_amount {
+        let rejected is Outcome<Payment> = Outcome.refused("invalid_amount");
+        view.outcome(wire.outcome(rejected));
+        view.current(again);
+    };
+    0;
+}

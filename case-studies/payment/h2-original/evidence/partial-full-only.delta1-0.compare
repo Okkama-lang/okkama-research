@@ -1,0 +1,1 @@
+FAIL: step p02: expected {'step': 'p02', 'error': 'partial_not_supported'}, got {'step': 'p02', 'payment': 'p', 'result': 'captured', 'amount': 40}

@@ -1,0 +1,11 @@
+dispatch capture-part
+dispatch refund-too-early
+outcome refused invalid_state
+dispatch capture-rest
+current captured amount=100 events=3
+dispatch refund-part
+dispatch refund-too-much
+outcome refused exceeds_remaining
+dispatch refund-rest
+historical captured amount=100 events=3
+historical authorized amount=0 events=1
