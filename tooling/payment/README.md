@@ -41,3 +41,8 @@ are checked wherever the fixture explicitly queries them.
 
 Protocol: `7e370a4168eef8ae38aeaf081697ae90454c1fc7`.
 Unmodified G01: `ee2959ee0c339c5100393ff1ca887cb5f659122c`.
+
+For a single-command adapter run with raw output and provenance capture, see
+[run_calibration.py](run_calibration.py) and the [pre-score gate](calibration-provenance.md).
+The [calibration checkpoint](calibration-checkpoint.md) lists observed candidate
+checks, not comparative results.
