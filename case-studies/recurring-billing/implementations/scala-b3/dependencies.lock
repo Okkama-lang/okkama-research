@@ -1,0 +1,15 @@
+19cfcc9d3c78a1c6cfe4c6c9599f16a657e4bf8da43940fc4b875373236dc258  org/jline/jline-native/3.29.0/jline-native-3.29.0.jar
+a4cb0a5fde9289f2f1b614e04f94b202f6ff5c9c96476425837b1184c92ef81d  org/jline/jline-reader/3.29.0/jline-reader-3.29.0.jar
+13fef8bcc0e4788c8e192dc76c33758683c6bfdbaef6f67b41445eb8986773ad  org/jline/jline-terminal-jni/3.29.0/jline-terminal-jni-3.29.0.jar
+fd68a98b32b1132035c62102e5df0b0fdc358e7c87a9f876ce7071450b4d10da  org/jline/jline-terminal/3.29.0/jline-terminal-3.29.0.jar
+86af037580bdf9ce9c05f8b2afd734daf1a8564c38cd10ca5d08bf81508ad2e4  org/scala-lang/modules/scala-asm/9.8.0-scala-1/scala-asm-9.8.0-scala-1.jar
+1ebb2b6f9e4eb4022497c19b1e1e825019c08514f962aaac197145f88ed730f1  org/scala-lang/scala-library/2.13.16/scala-library-2.13.16.jar
+e15fed89fb45248550c8227ea407c0eb496a6afb7bdf7abba4285d2fe55baf44  org/scala-lang/scala3-compiler_3/3.3.7/scala3-compiler_3-3.3.7.jar
+f57f897043efda83576b5c18ce01df5a5a1c2033eeb26224fc2a8d1fb779f82c  org/scala-lang/scala3-interfaces/3.3.7/scala3-interfaces-3.3.7.jar
+a16e046f4a9df9e0d0e0bc54bf6298c94d7d867457f7b3b68291a88c568b92d0  org/scala-lang/scala3-library_3/3.3.7/scala3-library_3-3.3.7.jar
+0748cd71c48398888313cb3c00b8aad39bd02f94d43cbca657d52903517a1e5a  org/scala-lang/tasty-core_3/3.3.7/tasty-core_3-3.3.7.jar
+2bacc5761e03920a228e5c9d20b33d9c51d43aaf2f52e8f839ece630966eb880  org/scala-sbt/compiler-interface/1.10.7/compiler-interface-1.10.7.jar
+1d6b91efa42b70fc064caed6d62962374e13b27737f885a87c84c667b30be625  org/scala-sbt/util-interface/1.10.7/util-interface-1.10.7.jar
+056bc4d3e5e53ce821450fa97b3f9e0f8dde125cf6da6884353bb1f09582e1d9  com/fasterxml/jackson/core/jackson-core/2.18.3/jackson-core-2.18.3.jar
+8aa5740d80b5a5025508b41bbadbaa1fb3772267c628b2e30681a4f45f8b8931  com/fasterxml/jackson/core/jackson-annotations/2.18.3/jackson-annotations-2.18.3.jar
+510bdda75a7a6186c5bf33b851239488a1450906ae5757121f2e1cc48a7e108f  com/fasterxml/jackson/core/jackson-databind/2.18.3/jackson-databind-2.18.3.jar
