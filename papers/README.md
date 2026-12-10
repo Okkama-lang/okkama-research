@@ -2,9 +2,9 @@
 
 ## First report: when does an immutable transition help?
 
-**Public calibration published; primary study pending.** Read the
-[calibration findings and repeat run](payment-evolution-pilot.md) for the
-observed H2/H3 cases and their limits. This is not the finished primary study.
+Read the [primary H2/H3 report and its verification receipt](payment-primary-h2-h3.md).
+The [public calibration findings and repeat run](payment-evolution-pilot.md)
+remain separately labeled and did not receive primary credit.
 The [earlier draft](payment-evolution-pilot.draft.md) and
 [Russian summary](summary.ru.draft.md) are retained as historical drafts.
 
