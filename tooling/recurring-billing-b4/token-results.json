@@ -1,0 +1,83 @@
+{
+  "files": {
+    "java/Billing.java": {
+      "added": 343,
+      "after": 5799,
+      "before": 5464,
+      "java_pre_wire_including_imports": {
+        "added": 266,
+        "after": 4205,
+        "before": 3939,
+        "net": 266,
+        "removed": 0
+      },
+      "java_wire_and_tail": {
+        "added": 77,
+        "after": 1594,
+        "before": 1525,
+        "net": 69,
+        "removed": 8
+      },
+      "net": 335,
+      "removed": 8,
+      "sha256_after": "d511df2b17d163c78b9b1747a0ba64ae5a34d4fa4d40e9858ba2a8d34bbd81df",
+      "sha256_before": "d9374984afabc629fcecc21a57ae05d5eb4674871aa76150848908fd0416c5d4"
+    },
+    "okkama/catalog.ok": {
+      "added": 0,
+      "after": 185,
+      "before": 185,
+      "net": 0,
+      "removed": 0,
+      "sha256_after": "6f6ecaabf7ea550cf7241080c261765f91d12d892ecb3ce7db666e85adbe8fb0",
+      "sha256_before": "6f6ecaabf7ea550cf7241080c261765f91d12d892ecb3ce7db666e85adbe8fb0"
+    },
+    "okkama/collection.ok": {
+      "added": 0,
+      "after": 168,
+      "before": 168,
+      "net": 0,
+      "removed": 0,
+      "sha256_after": "031ae1bd536b2b6fc14d9a60984cd0d74355e09ef492b1e5863113d3e9b61202",
+      "sha256_before": "031ae1bd536b2b6fc14d9a60984cd0d74355e09ef492b1e5863113d3e9b61202"
+    },
+    "okkama/domain.ok": {
+      "added": 90,
+      "after": 1142,
+      "before": 1052,
+      "net": 90,
+      "removed": 0,
+      "sha256_after": "c84bce2544ff878ff48c7024aaab40a1c34271df278da4119c69cc243c777842",
+      "sha256_before": "ea26b857e749c56364de10943590634911bea804fe9c37a247b084d86606ec5d"
+    },
+    "okkama/ledger.ok": {
+      "added": 252,
+      "after": 2757,
+      "before": 2512,
+      "net": 245,
+      "removed": 7,
+      "sha256_after": "75fc468be691240536a67c904310536879cc97898153144503d0adcac55696c3",
+      "sha256_before": "87f2f129a20399563fde735473bf95afe1a7b9c41f825716e3e6569c9da582fb"
+    },
+    "okkama/main.ok": {
+      "added": 19,
+      "after": 625,
+      "before": 608,
+      "net": 17,
+      "removed": 2,
+      "sha256_after": "51525f9d9506f3c1fcab9262f4f660cfb5d042f24e0600e46846f6a2a5ac22c4",
+      "sha256_before": "b3d3a5a1db0320858c8ab816c7df396d7caf98d1affa2866eb0bf9d47e95cb2a"
+    },
+    "okkama/wire.ok": {
+      "added": 85,
+      "after": 1666,
+      "before": 1581,
+      "net": 85,
+      "removed": 0,
+      "sha256_after": "fb6d03e59969fd47c3ce32e845c772a5dabaa3907dd6ff6be9f1d38d7ae7afe4",
+      "sha256_before": "64f6e06a4070ecb38cb04114c75021ba96a84945a66b742410821479ef9a6991"
+    }
+  },
+  "layout_check": "same tokens and line numbers after prefixing spaces on all nonempty lines",
+  "scanner_sha256": "d0c0cadf472f53bbefb39fcb83ac13665ed17bb8158e0b20edc39fad9ce4ae67"
+}
