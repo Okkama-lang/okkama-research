@@ -1,0 +1,20 @@
+{
+  "archive": "okkama-0.7.4-linux-x86_64.tar.gz",
+  "archive_sha256": "b1d3fcaadaf85dc36bd73bc78ff39e679734f57b3088e0902baf8ad4324150c2",
+  "archive_url": "https://github.com/Okkama-lang/okkama/releases/download/v0.7.4/okkama-0.7.4-linux-x86_64.tar.gz",
+  "engine_env": {
+    "interpreter": "1",
+    "jit": "0"
+  },
+  "engine_env_key": "SPARROW_CORE_INTERPRET",
+  "locale": "C",
+  "okkama_release": "v0.7.4",
+  "okkama_sha256": "f1b48a7c651720b423f342d676d03a8e3ad466e6427cafe4fc5b5f62d4bae5b9",
+  "okkama_source_commit": "ff74aa0aaf2ef922e3928179ca26634ef4c72faf",
+  "platform": "Linux x86_64",
+  "research_commit": "f5eeb506e7f8575cef9da70fc0e6d17c45798653",
+  "research_repository": "https://github.com/Okkama-lang/okkama-research.git",
+  "scope": "public eligibility candidate only; not the F0 freeze",
+  "sparrow_sha256": "4e113ccf3ca2668f04c4dd302b8f608f9f1892d8b958f14626eda962dba09006",
+  "timezone": "UTC"
+}

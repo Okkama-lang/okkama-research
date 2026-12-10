@@ -1,0 +1,9 @@
+x86_64
+6.18.64
+PRETTY_NAME="Debian GNU/Linux 13 (trixie)"
+glibc 2.41
+Python 3.12.16
+git version 2.56.1
+GNU bash, version 5.2.37(1)-release (x86_64-pc-linux-gnu)
+okkama 0.7.4
+sparrow 0.7.4
