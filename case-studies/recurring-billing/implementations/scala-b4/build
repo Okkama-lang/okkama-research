@@ -1,0 +1,15 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")"
+mkdir -p .build/jars .build/classes
+while read -r sha artifact; do
+  name=${artifact##*/}
+  file=".build/jars/$name"
+  if [ ! -f "$file" ]; then
+    curl -fsSL "https://repo.maven.apache.org/maven2/$artifact" -o "$file.tmp"
+    mv "$file.tmp" "$file"
+  fi
+  python3 -c 'import hashlib,pathlib,sys; expected,p=sys.argv[1:]; h=hashlib.sha256(pathlib.Path(p).read_bytes()).hexdigest(); sys.exit(None if h == expected else f"hash mismatch: {p}")' "$sha" "$file"
+done < dependencies.lock
+cp=$(awk '{name=$2; sub(/^.*\//,"",name); printf sep ".build/jars/%s",name; sep=":"}' dependencies.lock)
+java -cp "$cp" dotty.tools.dotc.Main -classpath "$cp" -d .build/classes Domain.scala Billing.scala Main.scala

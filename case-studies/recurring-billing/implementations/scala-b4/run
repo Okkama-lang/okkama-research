@@ -1,0 +1,8 @@
+#!/bin/sh
+set -eu
+root=$(CDPATH= cd -- "$(dirname "$0")" && pwd)
+test -f "$root/.build/classes/Main.class" || { echo "Run $root/build first" >&2; exit 2; }
+cp=$(awk -v root="$root" '
+  /scala-library|scala3-library|jackson-/{name=$2; sub(/^.*\//,"",name); printf sep root "/.build/jars/%s",name; sep=":"}
+' "$root/dependencies.lock")
+exec java -cp "$root/.build/classes:$cp" Main "$@"
