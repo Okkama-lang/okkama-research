@@ -1,0 +1,75 @@
+{
+  "baseline_source_commit": "f5eeb506e7f8575cef9da70fc0e6d17c45798653",
+  "candidate_author": "payment-pilot/candidate-01",
+  "candidate_role_isolation": "task-only; no oracle access before F1",
+  "classification": "pre-oracle F1; no primary results",
+  "f0": {
+    "path": "methodology/payment-freeze/primary-f0/f0.json",
+    "research_commit": "fa5bf27f4fd0d0f627390963ecf97e61a5aeb445",
+    "sha256": "0427b43d0037982c6cd6fc866c9c856ea2120aeb0814ec8d51a2a3edadcd75bf"
+  },
+  "first_attempt_evidence": {
+    "attempt-first.sha256": "bf3d9db34643416038929f10b81057b1872000e7c0b046e13c485062a22bf18d",
+    "commands-first.json": "91adc14c2e697d9486684cc4de17583c3c570ee20d293fd0519543b64555366d",
+    "public-first.sha256": "e13520cc4521c8ec9bfe402c984a3b02ddb568b2aac07cb53b56c43d16b0c94c",
+    "scope-first.json": "bc24e0c2071834fa882e3adc118b128ce40a6a94c55a8f3cc50d5541d8864c80"
+  },
+  "phase": "manual-adaptation-lock",
+  "review_state": "see separate exact-manifest review and publication receipt",
+  "scope_notes": [
+    "h3-03 first submissions both failed the public parse/check; the permitted lexical remedy is recorded separately",
+    "H3 public G01 reruns are not held-out results. The representation-taking constructor signature in h3-03 changed in both arms, despite no frozen consumer edits; adjudicate the declared API boundary before calling compatibility. No additional fixes are authorized by this lock.",
+    "Do not mark admitted results until evaluator compares the frozen attempts against the verified evaluator-only packet; keep JIT and interpreter evidence separate."
+  ],
+  "separate_remediation": {
+    "evidence": {
+      "commands-remedy.json": "8a461c3dce48abc0f84f4cc2c950ab99ddb9cf45447588d830963d22a01a24e6",
+      "remedy-artifacts.sha256": "6ab72fd9ee72052d310fa0c5c88c237e9d0b48c51407e7f2e810e0b6eaab9d54",
+      "remedy.patch": "2e78a6c29348d04e083bc0cd1d6aee859b862a3b9cd6ff70cd27c205bac35607",
+      "scope-remedy.json": "30435462b337f1c8a1ff1f1d4ef68c3c10d72d50eb7687ec6b00bbc81c6e159d",
+      "summary.json": "91b0e13e08eda1e4d511c50610027a44a5bbb7c77ce9b6214601a9c3e3cc969a"
+    },
+    "slot": "h3-03",
+    "status": "one equal and untimed opportunity, first attempt retained"
+  },
+  "slots": [
+    {
+      "first_patch_sha256": "dc63d590be21b07d8c06004ec1183959a8ff52178c77591947f0f12f744634e9",
+      "id": "h2-01"
+    },
+    {
+      "first_patch_sha256": "69d92797dd44042bd1e748c666acaf5718aaa78845f0866639f392a5b129152f",
+      "id": "h2-02"
+    },
+    {
+      "first_patch_sha256": "c2b39ece48eee478c32bae0ba9340ff9dd811bfacf59d7e23325af986dad121f",
+      "id": "h2-03"
+    },
+    {
+      "first_patch_sha256": "bb3973d9d94277c3f0adcd16d0275345a2a6d62d5b14e91a7e2ed244d3f5ee48",
+      "id": "h2-04"
+    },
+    {
+      "first_patch_sha256": "f8c16ee88d2d90ee3117575717112c35ba142bc747c279b93a2d106078408258",
+      "id": "h2-05"
+    },
+    {
+      "first_patch_sha256": "e39608f7b5cd1d526cc3e8bf5068d9fa3983763ebf334df61c52307edea0fe6f",
+      "id": "h2-06"
+    },
+    {
+      "first_patch_sha256": "1e26547cf723ad7a908a058ebc7b7d0a3fd1381cfb92fda4da2911430dbaf44d",
+      "id": "h3-01"
+    },
+    {
+      "first_patch_sha256": "05cb7e5d0129322718ca1ea9c2a379205fc528042f994e3e2a6808b176c53ea9",
+      "id": "h3-02"
+    },
+    {
+      "first_patch_sha256": "d35417055bc7cbaa124a51d9c22ea75d2dbf8d4e9d5b328e7af831eed8c9b9f2",
+      "id": "h3-03"
+    }
+  ],
+  "task_only_bytes_sha256": "1d135dc5b87740979e5a0124dd245acc0ccb4c144551703b7c8b79614161f373",
+  "version": 1
+}
