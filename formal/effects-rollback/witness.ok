@@ -1,0 +1,67 @@
+module effects_witness;
+
+import "io/stdout" take Stdout;
+
+enum Refused is Error = (denied);
+
+role Posting {
+    balance() is int;
+    rejected() is ^Posting;
+}
+
+object Quiet does Posting {
+    has units is int;
+
+    Quiet(:units);
+
+    balance() is int {
+        units;
+    }
+
+    rejected() is ^Quiet {
+        ^units = units + 1;
+        throw Refused.denied;
+    }
+}
+
+object Loud does Posting {
+    has units is int;
+
+    Loud(:units);
+
+    balance() is int {
+        units;
+    }
+
+    rejected() is ^Loud {
+        ^units = units + 1;
+        Stdout().writeln("attempt logged");
+        throw Refused.denied;
+    }
+}
+
+object Client {
+    Client();
+
+    observe(original is Posting) is void {
+        let out = Stdout();
+        try {
+            let updated = original.rejected();
+            out.writeln("unexpected new balance ", updated.balance().string());
+        }
+        catch Refused.denied {
+            out.writeln("refused");
+        };
+        out.writeln("original balance ", original.balance().string());
+    }
+}
+
+main() is int {
+    let out = Stdout();
+    let client = Client();
+    out.writeln("quiet:");
+    client.observe(Quiet(units: 7));
+    out.writeln("loud:");
+    client.observe(Loud(units: 7));
+    0;
+}

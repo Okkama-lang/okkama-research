@@ -1,0 +1,4 @@
+cases/map-bad.ok:8:22: syntax error at "=": Expect ";" after expression.
+  |
+8 |     alias["regular"] = 3;
+  |                      ^

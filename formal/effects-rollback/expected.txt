@@ -1,0 +1,7 @@
+quiet:
+refused
+original balance 7
+loud:
+attempt logged
+refused
+original balance 7

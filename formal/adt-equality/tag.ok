@@ -1,0 +1,33 @@
+module comparison_study;
+
+role Pricing {
+    amount() is int;
+}
+
+object Quote does Pricing {
+    has units is int;
+
+    Quote(:units);
+
+    amount() is int {
+        units;
+    }
+}
+
+enum Outcome = (pending, accepted(quote is Pricing), rejected(reason is string));
+
+object Compare {
+    Compare();
+
+    same(x is Outcome, y is Outcome, p is Pricing, q is Pricing) is bool {
+        x != Outcome.pending;
+    }
+}
+
+main() is int {
+    let quote = Quote(units: 7);
+    if Compare().same(Outcome.rejected("error"), Outcome.pending, quote, quote) {
+        return 0;
+    }
+    1;
+}

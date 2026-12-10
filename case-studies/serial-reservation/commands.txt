@@ -1,0 +1,31 @@
+get alpha
+move alpha 10 10
+book alpha -1 1
+book alpha 5 5
+book alpha 9 7
+book alpha 23 25
+book alpha 0 6
+book alpha 20 20
+book beta 6 11
+book gamma 11 13
+book delta 10 12
+move alpha 4 7
+get alpha
+book delta 5 6
+move beta 6 11
+move beta 7 11
+book delta 6 7
+move alpha -1 3
+get alpha
+move alpha 21 24
+book epsilon 0 6
+get alpha
+cancel missing
+cancel beta
+get beta
+move delta 6 11
+book beta 13 21
+get delta
+cancel alpha
+book alpha 21 24
+get alpha

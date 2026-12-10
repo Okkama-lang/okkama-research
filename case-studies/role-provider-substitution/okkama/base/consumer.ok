@@ -1,0 +1,15 @@
+module retry_consumer;
+
+import "contract" take RetryPolicy;
+
+object Billing {
+    Billing();
+
+    schedule(policy is RetryPolicy, ordinal is int, on is int) is int {
+        let delay = policy.delay(ordinal);
+        if delay < 0 {
+            return 0;
+        }
+        on + delay;
+    }
+}

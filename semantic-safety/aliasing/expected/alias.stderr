@@ -1,0 +1,4 @@
+cases/alias-bad.ok:24:5: syntax error at "alias": Only "self.field" may be assigned; object fields are not mutable.
+   |
+24 |     alias.value = 3;
+   |     ^^^^^

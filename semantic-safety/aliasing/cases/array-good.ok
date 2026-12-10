@@ -1,0 +1,13 @@
+module example;
+
+import "io/stdout" take Stdout;
+
+main() is int {
+    let basket = [2];
+    let alias = basket;
+    let updated = basket + [3];
+    Stdout().writeln(
+        alias.size().string() + " " + updated.size().string() + " " + updated[1].string()
+    );
+    0;
+}

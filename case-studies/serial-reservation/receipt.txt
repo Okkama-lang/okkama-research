@@ -1,0 +1,9 @@
+okkama 0.7.4
+sparrow 0.7.4
+openjdk version "21.0.13.1" 2026-11-17
+Java: 31 frozen + 3969 matrix typed receipts match
+Sparrow JIT: 31 frozen + 3969 matrix typed receipts match
+Sparrow interpreter: 31 frozen + 3969 matrix typed receipts match
+Negative control 'closed boundary': both modes first differ at row 9
+Negative control 'discard old booking on refusal': both modes first differ at row 13
+Protocol, oracle, both comparison arms and both Sparrow modes PASS

@@ -1,0 +1,17 @@
+module retry_provider;
+
+import "contract" take RetryPolicy;
+
+object Provider {
+    Provider();
+
+    delay(ordinal is int) is int {
+        if ordinal == 1 {
+            return 1;
+        }
+        if ordinal == 2 {
+            return 2;
+        }
+        -1;
+    }
+}

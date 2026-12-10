@@ -1,0 +1,11 @@
+module example;
+
+import "io/stdout" take Stdout;
+
+main() is int {
+    let prices = ["regular": 2];
+    let alias = prices;
+    let updated = prices + ["regular": 3];
+    Stdout().writeln(alias["regular"].string() + " " + updated["regular"].string());
+    0;
+}

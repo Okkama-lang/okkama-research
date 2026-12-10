@@ -1,5 +1,7 @@
 # Research reports
 
+- [First programme synthesis](research-synthesis.md), [по-русски](research-synthesis.ru.md).
+
 ## First report: when does an immutable transition help?
 
 Read the [primary H2/H3 report and its verification receipt](payment-primary-h2-h3.md).

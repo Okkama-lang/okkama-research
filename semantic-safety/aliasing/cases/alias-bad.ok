@@ -1,0 +1,28 @@
+module example;
+
+import "io/stdout" take Stdout;
+
+object Counter {
+    has value is int;
+
+    Counter(:value);
+
+    cap Observation {
+        current is int {
+            value;
+        }
+    }
+
+    increment() is ^Counter {
+        ^value = value + 1;
+    }
+}
+
+main() is int {
+    let original = Counter(value: 2);
+    let alias = original;
+    alias.value = 3;
+    let updated = original.increment();
+    Stdout().writeln(alias::Observation::current.string() + " " + updated::Observation::current.string());
+    0;
+}

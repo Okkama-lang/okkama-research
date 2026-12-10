@@ -1,0 +1,4 @@
+cases/array-bad.ok:8:14: syntax error at "=": Expect ";" after expression.
+  |
+8 |     alias[0] = 3;
+  |              ^

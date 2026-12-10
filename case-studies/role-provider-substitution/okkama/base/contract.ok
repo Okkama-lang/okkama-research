@@ -1,0 +1,5 @@
+module retry_contract;
+
+role RetryPolicy {
+    delay(ordinal is int) is int;
+}

@@ -1,0 +1,156 @@
+module reservation;
+
+import "cell" take Cell;
+import "io/stdin" take Stdin;
+import "io/stdout" take Stdout;
+import "json" take Json, JsonField;
+import "strings/parse" take Number;
+
+object Booking {
+    has id is string;
+    has start, end is int;
+
+    Booking(:id, :start, :end);
+
+    cap View {
+        id is string {
+            id;
+        }
+
+        start is int {
+            start;
+        }
+
+        end is int {
+            end;
+        }
+    }
+
+    overlaps(start is int, end is int) is bool {
+        self.start < end && start < self.end;
+    }
+}
+
+enum Result = (
+    accepted(status is string, booking is Booking),
+    bare(status is string)
+);
+
+object Decision {
+    has schedule is Schedule;
+    has result is Result;
+
+    Decision(:schedule, :result);
+
+    schedule() is Schedule {
+        schedule;
+    }
+
+    result() is Result {
+        result;
+    }
+}
+
+object Schedule {
+    has reservations is @Booking;
+
+    Schedule(:reservations);
+
+    get(id is string) is Result {
+        for reservations -> item {
+            if item::View::id == id {
+                return Result.accepted("found", item);
+            }
+        }
+        Result.bare("unknown");
+    }
+
+    cancel(id is string) is Decision {
+        let remaining = reservations.filter() -> item {
+            item::View::id != id;
+        };
+        if remaining.size() == reservations.size() {
+            return Decision(schedule: self, result: Result.bare("unknown"));
+        }
+        Decision(schedule: Schedule(reservations: remaining), result: Result.bare("cancelled"));
+    }
+
+    place(id is string, start is int, end is int, moving is bool) is Decision {
+        let others = reservations.filter() -> item {
+            item::View::id != id;
+        };
+        let found = others.size() != reservations.size();
+        if moving && !found {
+            return Decision(schedule: self, result: Result.bare("unknown"));
+        }
+        if !moving && found {
+            return Decision(schedule: self, result: Result.bare("duplicate"));
+        }
+        if start < 0 || start >= end || end > 24 {
+            return Decision(schedule: self, result: Result.bare("invalid_interval"));
+        }
+        for others -> item {
+            if item.overlaps(start, end) {
+                return Decision(schedule: self, result: Result.bare("overlap"));
+            }
+        }
+        let proposed = Booking(id: id, start: start, end: end);
+        let status = if moving {
+            "moved";
+        }
+        else {
+            "booked";
+        };
+        Decision(
+            schedule: Schedule(reservations: others + [proposed]),
+            result: Result.accepted(status, proposed)
+        );
+    }
+}
+
+object Wire {
+    Wire();
+
+    receipt(op is string, id is string, result is Result) is Json {
+        match result {
+            case Result.accepted(status, booking) {
+                let view = booking::View;
+                Json(
+                    JsonField("op", op),
+                    JsonField("id", id),
+                    JsonField("status", status),
+                    JsonField("start", view::start),
+                    JsonField("end", view::end)
+                );
+            }
+            case Result.bare(status) {
+                Json(JsonField("op", op), JsonField("id", id), JsonField("status", status));
+            }
+        };
+    }
+}
+
+main() is int {
+    let room = Cell(Schedule(reservations: []));
+    let output = Stdout();
+    let wire = Wire();
+    for Stdin() -> line {
+        let fields = line.split(" ");
+        let op = fields[0];
+        let id = fields[1];
+        let current = room.value();
+        if op == "get" {
+            output.writeln(wire.receipt(op, id, current.get(id)).string());
+            next;
+        }
+        let decision = if op == "cancel" {
+            current.cancel(id);
+        }
+        else {
+            current.place(id, Number(fields[2]).int(), Number(fields[3]).int(), op == "move");
+        };
+        room.replace(decision.schedule());
+        output.writeln(wire.receipt(op, id, decision.result()).string());
+    }
+    0;
+}

@@ -1,0 +1,15 @@
+module retry_app;
+
+import "provider" take Provider;
+import "consumer" take Billing;
+import "io/stdout" take Stdout;
+
+main() is int {
+    let bills = Billing();
+    let policy = Provider();
+    let output = Stdout();
+    for [1, 2, 3] -> ordinal {
+        output.writeln(bills.schedule(policy, ordinal, 30).string());
+    }
+    0;
+}

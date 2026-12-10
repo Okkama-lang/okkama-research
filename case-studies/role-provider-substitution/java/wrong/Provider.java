@@ -1,0 +1,9 @@
+final class Provider {
+    public int delay(int ordinal) {
+        return switch (ordinal) {
+            case 1 -> 1;
+            case 2 -> 2;
+            default -> -1;
+        };
+    }
+}

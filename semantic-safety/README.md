@@ -109,3 +109,7 @@ The verified tools were Okkama/Sparrow 0.7.4 at
 `21.0.13.1+2-1-deb13u1-Debian`, Linux x86-64. No javac, Rust, Scala or Go
 comparison was run for these entries; Java is one verified equivalent, not
 an exhaustive language survey. No scored H2/H3 fixture was used.
+
+### Follow-up
+
+[Alias and collection update controls EC-04 through EC-06](aliasing/).
