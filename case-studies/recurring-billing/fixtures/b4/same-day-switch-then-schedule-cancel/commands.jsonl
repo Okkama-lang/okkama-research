@@ -1,0 +1,9 @@
+{"client_id":"caller","key":"start","op":"start","plan":"basic","step":"start","subscription_id":"a","trial":false}
+{"client_id":"caller","day":30,"key":"first","op":"advance","step":"first"}
+{"invoice_id":{"cycle_start_day":0,"subscription_id":"a"},"op":"read_invoice","step":"sealed"}
+{"client_id":"caller","day":40,"key":"mid","op":"advance","step":"mid"}
+{"client_id":"caller","key":"immediate","op":"switch","plan":"pro","step":"immediate","subscription_id":"a"}
+{"client_id":"caller","key":"schedule","op":"schedule_switch","plan":"plus","step":"schedule","subscription_id":"a"}
+{"client_id":"caller","key":"cancel","op":"cancel","step":"cancel","subscription_id":"a"}
+{"client_id":"caller","day":60,"key":"renew","op":"advance","step":"renew"}
+{"client_id":"caller","key":"ended","op":"schedule_switch","plan":"missing","step":"ended","subscription_id":"a"}

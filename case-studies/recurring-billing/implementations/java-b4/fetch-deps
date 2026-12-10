@@ -1,0 +1,12 @@
+#!/bin/sh
+set -eu
+cd -- "$(dirname -- "$0")"
+mkdir -p lib
+base=https://repo.maven.apache.org/maven2/com/fasterxml/jackson/core
+for spec in jackson-annotations:2.20 jackson-core:2.20.2 jackson-databind:2.20.2; do
+  artifact=${spec%:*}
+  version=${spec#*:}
+  jar="$artifact-$version.jar"
+  curl -fsSL --retry 2 "$base/$artifact/$version/$jar" -o "lib/$jar"
+done
+sha256sum -c dependencies.sha256

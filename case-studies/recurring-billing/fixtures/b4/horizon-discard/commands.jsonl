@@ -1,0 +1,5 @@
+{"client_id":"caller","day":9970,"key":"late","op":"advance","step":"late"}
+{"client_id":"caller","key":"start","op":"start","plan":"basic","step":"start","subscription_id":"a","trial":false}
+{"client_id":"caller","key":"schedule","op":"schedule_switch","plan":"plus","step":"schedule","subscription_id":"a"}
+{"client_id":"caller","day":10000,"key":"close","op":"advance","step":"close"}
+{"invoice_id":{"cycle_start_day":9970,"subscription_id":"a"},"op":"read_invoice","step":"closed"}

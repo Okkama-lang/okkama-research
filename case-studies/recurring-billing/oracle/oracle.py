@@ -60,7 +60,7 @@ def parse(text):
 def validate_config(config):
     fields(config, "revision", "retry_policy", "catalog")
     revision = config["revision"]
-    choice(revision, ("b0", "b1", "b2", "b3"))
+    choice(revision, ("b0", "b1", "b2", "b3", "b4"))
     choice(config["retry_policy"], ("single",) if revision in ("b0", "b1")
            else ("retry2", "retry3"))
     catalog = config["catalog"]
@@ -83,7 +83,7 @@ def validate_config(config):
             must(key not in seen and day > prior_day, "catalog version uniqueness/order")
             seen.add(key)
             prior_day = day
-        if revision != "b3":
+        if revision not in ("b3", "b4"):
             must(len(versions) == 1 and prior_day == 0, "required one day-zero version")
 
 
@@ -93,6 +93,7 @@ ARGS = {
     "cancel": ("subscription_id",),
     "reactivate": ("subscription_id",),
     "switch": ("subscription_id", "plan"),
+    "schedule_switch": ("subscription_id", "plan"),
     "attempt": ("invoice_id", "decision"),
     "read_subscription": ("subscription_id",),
     "read_invoice": ("invoice_id",),
@@ -100,12 +101,13 @@ ARGS = {
 }
 
 
-def validate_commands(commands):
+def validate_commands(commands, revision=None):
     seen = set()
     for c in commands:
         must(type(c) is dict, "command must be an object")
         op = c.get("op")
         choice(op, ARGS)
+        must(op != "schedule_switch" or revision == "b4", "invalid tag")
         envelope = ("step", "op") if op in READS else ("step", "op", "client_id", "key")
         fields(c, *envelope, *ARGS[op])
         for k in ("step", "client_id", "key", "subscription_id", "plan"):
@@ -164,6 +166,7 @@ class Engine:
         self.subs = {}
         self.segments = {}
         self.switched = {}
+        self.scheduled = {}
         self.invoices = {}
         self.receipts = {}
 
@@ -246,11 +249,14 @@ class Engine:
             s = self.subs[key]
             if s["state"] == "active":
                 events.append(self.issue(s, boundary))
+            scheduled_plan = self.scheduled.pop(key, None)
             if s["cancel_pending"]:
                 events.append(self.end_service(s, boundary, "cancelled"))
             elif boundary + 30 > HORIZON:
                 events.append(self.end_service(s, boundary, "horizon"))
             else:
+                if scheduled_plan is not None:
+                    s["plan"] = scheduled_plan
                 events.append(self.open_cycle(s, boundary, self.price(s["plan"], boundary)))
         self.day = day
         return dict(day=day), events
@@ -312,6 +318,17 @@ class Engine:
         return s, [event("plan_switched", self.day, subscription_id=key, prior_plan=prior,
                          plan=plan, **price)]
 
+    def schedule_switch(self, c):
+        s = self.sub(c)
+        key, plan = s["subscription_id"], c["plan"]
+        require(s["state"] == "active", "invalid_subscription_state")
+        require(key not in self.scheduled, "already_scheduled")
+        self.price(plan, self.day)  # Availability only; do not lock the price.
+        require(plan != s["plan"], "same_plan")
+        self.scheduled[key] = plan
+        return s, [event("plan_switch_scheduled", self.day, subscription_id=key,
+                         plan=plan, effective_day=self.boundary(s))]
+
     def invoice(self, c, missing):
         inv = c["invoice_id"]
         key = inv["subscription_id"], inv["cycle_start_day"]
@@ -355,7 +372,7 @@ class Engine:
 def run(config, commands, *, after_failure=None):
     validate_config(config)
     commands = list(commands)
-    validate_commands(commands)
+    validate_commands(commands, config["revision"])
     engine = Engine(config, after_failure)
     for command in commands:
         yield engine.apply(command)

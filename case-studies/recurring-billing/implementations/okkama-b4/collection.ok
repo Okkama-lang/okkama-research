@@ -1,0 +1,44 @@
+module recurring_billing;
+
+enum RetryDecision = (exhausted, next_due(day is int));
+
+role CollectionPolicy {
+    after_failure(ordinal is int, actual_day is int) is RetryDecision;
+}
+
+object SingleAttempt does CollectionPolicy {
+    SingleAttempt();
+
+    after_failure(ordinal is int, actual_day is int) is RetryDecision {
+        RetryDecision.exhausted;
+    }
+}
+
+object RetryThree does CollectionPolicy {
+    RetryThree();
+
+    after_failure(ordinal is int, actual_day is int) is RetryDecision {
+        match ordinal {
+            case 1 {
+                RetryDecision.next_due(actual_day + 1);
+            }
+            case 2 {
+                RetryDecision.next_due(actual_day + 2);
+            }
+            else {
+                RetryDecision.exhausted;
+            }
+        };
+    }
+}
+
+object RetryTwo does CollectionPolicy {
+    RetryTwo();
+
+    after_failure(ordinal is int, actual_day is int) is RetryDecision {
+        if ordinal == 1 {
+            return RetryDecision.next_due(actual_day + 1);
+        }
+        RetryDecision.exhausted;
+    }
+}
