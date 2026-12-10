@@ -1,0 +1,18 @@
+{
+  "cap": {
+    "JIT": "baseline and refactor match",
+    "after": "1f6b2dfdfb6d6d1f3de7f65066a156cac77ff04dcef1a03ccd0c522d21659af6",
+    "baseline": "d21843f1a8454541f0a8f9bb14afd07d2355b7146bec58ed89addbe700f8c487",
+    "client": "e69b745bb9b023d0d990c7ee6795a08317204966e833ae45464fe82e80f4988d",
+    "interpreter": "baseline and refactor match",
+    "surface": "25a01d10907c5e0b9b9feb1941916bb70b02fb398c4704f6f49a7e0a8c59a3a6"
+  },
+  "projection": {
+    "JIT": "baseline and refactor match",
+    "after": "3fef7fe1b4ebc1a7116678f9fd403abb7e0fce775961df7f006b1be6043f883a",
+    "baseline": "68e8c6af264bf8fb122c688df68977283e43b04f8df3a2ba7905f67cbf63e25b",
+    "client": "e4904d01b90e8ce3696f399f8b930d5453a223430fbac6df6587ded770a16c6e",
+    "interpreter": "baseline and refactor match",
+    "surface": "52385f716fc95f5a6d2394d34fcfed1aa1ae9f1d5aa4a8cd1d3c176e4729c95b"
+  }
+}

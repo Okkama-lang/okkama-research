@@ -1,0 +1,281 @@
+module payment_pilot;
+
+import "collections/ordering" take SortedBy;
+
+enum PaymentState = (authorized, declined, captured, expired);
+
+enum DeclinedCommand = (
+    already_exists,
+    unknown_payment,
+    invalid_state,
+    invalid_amount,
+    exceeds_remaining,
+    partial_not_supported,
+    key_conflict
+);
+
+enum Write = (
+    authorize(amount is int, approved is bool),
+    capture(amount is int),
+    expire
+);
+
+enum WriteOutcome = (
+    posted(state is PaymentState, amount is int),
+    refused(reason is DeclinedCommand)
+);
+
+object Movement {
+    has id is string;
+    has when is int;
+    has kind is PaymentState;
+    has amount is int;
+
+    Movement(:id, :when, :kind, :amount);
+
+    cap Observation {
+        key is string {
+            id;
+        }
+
+        at is int {
+            when;
+        }
+
+        state is PaymentState {
+            kind;
+        }
+
+        amount is int {
+            amount;
+        }
+    }
+}
+
+object Payment {
+    has id is string;
+    has status is PaymentState;
+    has authorized, captured is int;
+    has journal is %int:Movement;
+
+    Payment(id is string, key is string, at is int, requested is int, approved is bool) {
+        self.id = id;
+        let initial = if approved {
+            PaymentState.authorized;
+        }
+        else {
+            PaymentState.declined;
+        };
+        status = initial;
+        authorized = if approved {
+            requested;
+        }
+        else {
+            0;
+        };
+        captured = 0;
+        journal = [0: Movement(id: key, when: at, kind: initial, amount: requested)];
+    }
+
+    cap Summary {
+        payment is string {
+            id;
+        }
+
+        state is PaymentState {
+            status;
+        }
+
+        authorized is int {
+            authorized;
+        }
+
+        captured is int {
+            captured;
+        }
+
+        refunded is int {
+            0;
+        }
+    }
+
+    capture(key is string, at is int, amount is int) is PaymentChange {
+        if status != PaymentState.authorized {
+            return PaymentChange.refused(DeclinedCommand.invalid_state);
+        }
+        if amount <= 0 {
+            return PaymentChange.refused(DeclinedCommand.invalid_amount);
+        }
+        if amount > authorized {
+            return PaymentChange.refused(DeclinedCommand.exceeds_remaining);
+        }
+        if amount < authorized {
+            return PaymentChange.refused(DeclinedCommand.partial_not_supported);
+        }
+        let updated = self.record(key, at, PaymentState.captured, amount);
+        PaymentChange.posted(updated, PaymentState.captured, amount);
+    }
+
+    expire(key is string, at is int) is PaymentChange {
+        if status != PaymentState.authorized {
+            return PaymentChange.refused(DeclinedCommand.invalid_state);
+        }
+        let updated = self.record(key, at, PaymentState.expired, 0);
+        PaymentChange.posted(updated, PaymentState.expired, 0);
+    }
+
+    hidden record(key is string, at is int, next_state is PaymentState, amount is int) is ^Payment {
+        ^status = next_state;
+        ^captured = amount;
+        let slot = journal.size();
+        ^journal = journal + [slot: Movement(id: key, when: at, kind: next_state, amount: amount)];
+    }
+
+    timeline() is @Movement {
+        let entries = (0..journal.size()).map() -> index {
+            journal[index];
+        };
+        let by_key is SortedBy<Movement, string> = SortedBy(
+            origin: entries,
+            key: (event is Movement) is string {
+                event::Observation::key;
+            }
+        );
+        let by_time is SortedBy<Movement, int> = SortedBy(
+            origin: by_key,
+            key: (event is Movement) is int {
+                event::Observation::at;
+            }
+        );
+        (0..by_time.size()).map() -> index {
+            by_time.item(index);
+        };
+    }
+}
+
+enum PaymentChange = (
+    posted(updated is Payment, state is PaymentState, amount is int),
+    refused(reason is DeclinedCommand)
+);
+
+object Receipt {
+    has operation is Write;
+    has timestamp is int;
+    has response is WriteOutcome;
+
+    Receipt(:operation, :timestamp, :response);
+
+    replay(write is Write, at is int) is WriteOutcome {
+        if at == timestamp && write == operation {
+            return response;
+        }
+        WriteOutcome.refused(DeclinedCommand.key_conflict);
+    }
+}
+
+object Ledger {
+    has payments is %string:Payment;
+    has receipts is %string:Receipt;
+
+    Ledger() {
+        payments = [:];
+        receipts = [:];
+    }
+
+    Ledger(:payments, :receipts);
+
+    execute(payment is string, key is string, at is int, write is Write) is WriteResult {
+        // IDs and keys cannot contain '/', by the language-neutral envelope.
+        let receipt_key = payment + "/" + key;
+        if receipts.has(receipt_key) {
+            return WriteResult(ledger: self, result: receipts[receipt_key].replay(write, at));
+        }
+        let change = self.evaluate(payment, key, at, write);
+        match change {
+            case PaymentChange.posted(updated, state, amount) {
+                let response = WriteOutcome.posted(state, amount);
+                let next_ledger = Ledger(
+                    payments: payments + [payment: updated],
+                    receipts: receipts + [
+                        receipt_key: Receipt(operation: write, timestamp: at, response: response)
+                    ]
+                );
+                WriteResult(ledger: next_ledger, result: response);
+            }
+            case PaymentChange.refused(reason) {
+                let response = WriteOutcome.refused(reason);
+                let next_ledger = Ledger(
+                    payments: payments,
+                    receipts: receipts + [
+                        receipt_key: Receipt(operation: write, timestamp: at, response: response)
+                    ]
+                );
+                WriteResult(ledger: next_ledger, result: response);
+            }
+        };
+    }
+
+    hidden evaluate(payment is string, key is string, at is int, write is Write) is PaymentChange {
+        match write {
+            case Write.authorize(amount, approved) {
+                if payments.has(payment) {
+                    return PaymentChange.refused(DeclinedCommand.already_exists);
+                }
+                if amount <= 0 {
+                    return PaymentChange.refused(DeclinedCommand.invalid_amount);
+                }
+                let created = Payment(
+                    id: payment,
+                    key: key,
+                    at: at,
+                    requested: amount,
+                    approved: approved
+                );
+                PaymentChange.posted(created, created::Summary::state, 0);
+            }
+            case Write.capture(amount) {
+                if !payments.has(payment) {
+                    return PaymentChange.refused(DeclinedCommand.unknown_payment);
+                }
+                payments[payment].capture(key, at, amount);
+            }
+            case Write.expire {
+                if !payments.has(payment) {
+                    return PaymentChange.refused(DeclinedCommand.unknown_payment);
+                }
+                payments[payment].expire(key, at);
+            }
+        };
+    }
+
+    payment(id is string) is Maybe<Payment> {
+        if payments.has(id) {
+            return Maybe.some(payments[id]);
+        }
+        Maybe.none;
+    }
+
+    summaries() is @Payment::Summary {
+        payments.keys().map() -> id {
+            payments[id]::Summary;
+        };
+    }
+}
+
+object WriteResult {
+    has next_ledger is Ledger;
+    has outcome is WriteOutcome;
+
+    WriteResult(ledger is Ledger, result is WriteOutcome) {
+        next_ledger = ledger;
+        outcome = result;
+    }
+
+    ledger() is Ledger {
+        next_ledger;
+    }
+
+    result() is WriteOutcome {
+        outcome;
+    }
+}

@@ -1,0 +1,34 @@
+module h3r_consumer;
+
+import "io/stdout" take Stdout;
+import "ledger" take Payment, PaymentChange, PaymentState, PaymentSummary;
+
+main() is int {
+    let old = Payment("outside", "same", 9, 107, true);
+    let read is PaymentSummary = old.summary();
+    let initial = read.captured();
+    match old.capture("same", 9, 107) {
+        case PaymentChange.posted(updated, state, amount) {
+            let current is PaymentSummary = updated.summary();
+            if initial != 0 || old.summary().captured() != 0 || current.captured() != 107 {
+                return 1;
+            }
+            if state != PaymentState.captured || amount != 107 {
+                return 2;
+            }
+            if old.timeline().size() != 1 || updated.timeline().size() != 2 {
+                return 3;
+            }
+            let events = updated.timeline();
+            if events[0].state() != PaymentState.authorized
+                || events[1].state() != PaymentState.captured {
+                return 5;
+            }
+            Stdout().writeln("old=0 new=107 timeline=authorized,captured");
+            return 0;
+        }
+        case PaymentChange.refused(_) {
+            return 4;
+        }
+    };
+}
